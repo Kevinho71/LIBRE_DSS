@@ -26,6 +26,7 @@ export interface ItemMatcheado {
 export interface ExtraerIngestaDto {
   s3Key: string;
   modo?: ModoIngesta;
+  fechaHora?: string;
 }
 
 export interface ConfirmarIngestaItemDto {

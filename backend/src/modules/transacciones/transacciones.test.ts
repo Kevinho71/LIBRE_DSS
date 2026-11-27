@@ -11,6 +11,8 @@ import {
   registrarAjusteSchema,
   registrarDevolucionSchema,
   registrarVentaPerdidaSchema,
+  registrarVentaPerdidaBatchSchema,
+  registrarIngresoBatchSchema,
 } from './transacciones.schema';
 
 describe('Transacciones Service & Schema Unit Tests (Sprint 2 / LIB-3)', () => {
@@ -21,6 +23,7 @@ describe('Transacciones Service & Schema Unit Tests (Sprint 2 / LIB-3)', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.spyOn(dssService, 'evaluarPosicionInventario').mockResolvedValue(null);
+    vi.spyOn(dssService, 'evaluarPosicionesInventario').mockResolvedValue([]);
   });
 
   describe('Validación de Esquemas Zod', () => {
@@ -449,5 +452,86 @@ describe('Transacciones Service & Schema Unit Tests (Sprint 2 / LIB-3)', () => {
         transaccionesService.actualizarEstadoPago(empresaId, 'trx-inexistente', 'credito_pagado')
       ).rejects.toThrow(NotFoundError);
     });
+  });
+});
+
+describe('Lotes por día: una consulta por lote en lugar de una por producto', () => {
+  const empresaId = crypto.randomUUID();
+  const p1 = crypto.randomUUID();
+  const p2 = crypto.randomUUID();
+  const fila = (productoId: string, tipo: string) => ({
+    id: crypto.randomUUID(),
+    empresaId,
+    productoId,
+    notaId: null,
+    tipo,
+    cantidad: '3.00',
+    costoUnitarioHistorico: '10.00',
+    precioVentaHistorico: '15.00',
+    motivo: null,
+    estadoPago: 'contado',
+    llaveIdempotencia: 'x',
+    fechaEvento: '2026-10-12',
+    fechaRegistro: new Date(),
+  });
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.spyOn(dssService, 'evaluarPosicionesInventario').mockResolvedValue([]);
+  });
+
+  it('valida el esquema de ventas perdidas por lote', () => {
+    expect(registrarVentaPerdidaBatchSchema.safeParse({ items: [] }).success).toBe(false);
+    expect(registrarVentaPerdidaBatchSchema.safeParse({ items: [{ productoId: p1, cantidad: 2 }] }).success).toBe(true);
+    expect(registrarIngresoBatchSchema.safeParse({ items: [{ productoId: p1, cantidad: -1 }] }).success).toBe(false);
+  });
+
+  it('la venta por lote consulta la idempotencia y las alertas una sola vez', async () => {
+    const many = vi.spyOn(transaccionesRepository, 'findByIdempotenciaMany').mockResolvedValue([]);
+    const single = vi.spyOn(transaccionesRepository, 'findByIdempotencia');
+    vi.spyOn(transaccionesRepository, 'registrarVentaBatch').mockResolvedValue({
+      notaId: crypto.randomUUID(),
+      transacciones: [fila(p1, 'venta'), fila(p2, 'venta')],
+    });
+
+    await transaccionesService.registrarVentaBatch(empresaId, {
+      items: [{ productoId: p1, cantidad: 1 }, { productoId: p2, cantidad: 1 }],
+      llaveIdempotencia: 'nota-1',
+    });
+
+    expect(many).toHaveBeenCalledTimes(1);
+    expect(many.mock.calls[0][1]).toHaveLength(2);
+    expect(single).not.toHaveBeenCalled();
+    expect(dssService.evaluarPosicionesInventario).toHaveBeenCalledTimes(1);
+  });
+
+  it('repetir la llave de un lote de ventas perdidas no vuelve a registrar', async () => {
+    vi.spyOn(transaccionesRepository, 'findByIdempotenciaMany').mockResolvedValue([fila(p1, 'venta_perdida')]);
+    const registrar = vi.spyOn(transaccionesRepository, 'registrarVentaPerdidaBatch');
+
+    const res = await transaccionesService.registrarVentaPerdidaBatch(empresaId, {
+      items: [{ productoId: p1, cantidad: 3 }],
+      llaveIdempotencia: 'perd-1',
+    });
+
+    expect(res.idempotente).toBe(true);
+    expect(registrar).not.toHaveBeenCalled();
+  });
+
+  it('registra ingresos por lote y devuelve los nuevos stocks', async () => {
+    vi.spyOn(transaccionesRepository, 'findByIdempotenciaMany').mockResolvedValue([]);
+    vi.spyOn(transaccionesRepository, 'registrarIngresoBatch').mockResolvedValue({
+      transacciones: [fila(p1, 'ingreso'), fila(p2, 'ingreso')],
+      nuevosStocks: { [p1]: 10, [p2]: 20 },
+    });
+
+    const res = await transaccionesService.registrarIngresoBatch(empresaId, {
+      items: [{ productoId: p1, cantidad: 5 }, { productoId: p2, cantidad: 8 }],
+      llaveIdempotencia: 'ing-1',
+    });
+
+    expect(res.idempotente).toBe(false);
+    expect(res.totalItems).toBe(2);
+    expect(res.nuevosStocks).toEqual({ [p1]: 10, [p2]: 20 });
   });
 });

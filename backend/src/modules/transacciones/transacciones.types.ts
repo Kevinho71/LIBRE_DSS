@@ -18,6 +18,7 @@ export interface RegistrarVentaDto {
   fechaEvento?: string; // YYYY-MM-DD
   llaveIdempotencia?: string;
   motivo?: string;
+  fechaHora?: string; // ISO-8601 con zona: momento real de registro
 }
 
 export interface ItemVentaBatchDto {
@@ -53,6 +54,33 @@ export interface RegistrarVentaPerdidaDto {
   costoUnitarioHistorico?: number; // Si no viene, se toma el costo actual del producto
   precioVentaHistorico?: number; // Si no viene, se toma el precio de venta actual del producto
   motivo?: string; // Por defecto "Quiebre de stock"
+  fechaEvento?: string;
+  llaveIdempotencia?: string;
+}
+
+export interface ItemVentaPerdidaBatchDto {
+  productoId: string;
+  cantidad: number;
+}
+
+/** Varias ventas perdidas del mismo día en una sola llamada (una fila por producto). */
+export interface RegistrarVentaPerdidaBatchDto {
+  items: ItemVentaPerdidaBatchDto[];
+  motivo?: string;
+  fechaEvento?: string;
+  llaveIdempotencia?: string;
+}
+
+export interface ItemIngresoBatchDto {
+  productoId: string;
+  cantidad: number;
+  esUnidadCompra?: boolean; // si true, multiplica por factor_conversion del producto (CB-04)
+}
+
+/** Varios ingresos de mercadería del mismo día en una sola llamada (una fila por producto). */
+export interface RegistrarIngresoBatchDto {
+  items: ItemIngresoBatchDto[];
+  motivo?: string;
   fechaEvento?: string;
   llaveIdempotencia?: string;
 }

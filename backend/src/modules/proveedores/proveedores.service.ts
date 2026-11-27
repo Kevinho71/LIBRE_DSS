@@ -38,6 +38,8 @@ function toProductoProveedorDto(
     costoPedido: Number(row.costoPedido),
     loteMinimo: Number(row.loteMinimo),
     esPrincipal: Boolean(row.esPrincipal),
+    leadTimeMaxDias: row.leadTimeMaxDias ?? null,
+    intervaloPedidoDias: row.intervaloPedidoDias ?? null,
     proveedorNombre,
   };
 }

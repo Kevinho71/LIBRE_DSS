@@ -44,6 +44,7 @@ export const aiService = {
       items: { fecha: extraccion.fecha ?? null, items },
       // La clave S3 (recibos/<empresa>/<uuid>_<archivo>) supera los 64 caracteres de la columna.
       llaveIdempotencia: acotarLlave(dto.s3Key),
+      createdAt: dto.fechaHora ? new Date(dto.fechaHora) : undefined,
     });
 
     logger.info('Ingesta de recibo extraída (pendiente de confirmación)', {

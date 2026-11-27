@@ -1,6 +1,7 @@
 import { db } from '../../db/client';
 import { empresas, productos, transacciones, parametrosCalculo, productoProveedores, ordenesCompra, proveedores } from '../../db/schema';
-import { and, eq, isNull, sql, asc } from 'drizzle-orm';
+import { and, eq, isNull, sql, asc, inArray } from 'drizzle-orm';
+import { estimarIndiceDispersion } from '../../engine/dispersionService';
 import { CategoriaAbc } from '../../engine/abcService';
 import { FaseArranque } from '../../engine/coldStartService';
 import { PoliticaInventario } from '../../engine/periodicService';
@@ -50,6 +51,8 @@ export interface FilaLogistica {
   costoPedido: number;
   tasaMantenimientoAnual: number;
   leadTimeDias: number;
+  leadTimeMaxDias: number | null;
+  intervaloPedidoDias: number | null;
   loteMinimo: number;
   costoPedidoProveedor: number | null;
 }
@@ -81,6 +84,8 @@ export interface FilaSistema {
   demandaPromedioDiaria: number | null;
   demandaAnual: number | null;
   leadTimeDias: number;
+  leadTimeMaxDias: number | null;
+  intervaloPedidoDias: number | null;
   eoqCalculado: number | null;
   ropCalculado: number | null;
   stockSeguridadCalculado: number | null;
@@ -166,6 +171,56 @@ export const dssRepository = {
     const inicio = new Date(min).getTime();
     const fin = new Date(max).getTime();
     return Math.max(1, Math.round((fin - inicio) / 86400000) + 1);
+  },
+
+  /**
+   * Índice de dispersión (Var/Media) de la demanda diaria por producto, estimado con las ventas
+   * netas reales de la empresa sobre los días en que el negocio operó (un día abierto sin venta del
+   * producto cuenta como 0). Devuelve solo los productos con historial suficiente; el resto usa el
+   * valor por defecto del motor.
+   */
+  async obtenerIndicesDispersion(empresaId: string): Promise<Map<string, number>> {
+    // Se mide sobre los días en que el negocio operó (hubo alguna venta): los domingos y feriados
+    // cerrados no son demanda nula del producto y, contados como ceros, inflan la dispersión.
+    const [abiertos] = await db
+      .select({ dias: sql<number>`COUNT(DISTINCT ${transacciones.fechaEvento})::int` })
+      .from(transacciones)
+      .where(and(eq(transacciones.empresaId, empresaId), eq(transacciones.tipo, 'venta')));
+    const dias = abiertos ? Number(abiertos.dias) : 0;
+    const resultado = new Map<string, number>();
+    if (dias === 0) return resultado;
+
+    const diario = db
+      .select({
+        productoId: transacciones.productoId,
+        fecha: transacciones.fechaEvento,
+        neta: sql<string>`SUM(CASE WHEN ${transacciones.tipo} = 'venta' THEN ${transacciones.cantidad} ELSE -${transacciones.cantidad} END)`.as('neta'),
+      })
+      .from(transacciones)
+      .where(
+        and(eq(transacciones.empresaId, empresaId), inArray(transacciones.tipo, ['venta', 'devolucion_cliente']))
+      )
+      .groupBy(transacciones.productoId, transacciones.fechaEvento)
+      .as('diario');
+
+    const rows = await db
+      .select({
+        productoId: diario.productoId,
+        suma: sql<string>`SUM(GREATEST(${diario.neta}, 0))`,
+        sumaCuadrados: sql<string>`SUM(GREATEST(${diario.neta}, 0) * GREATEST(${diario.neta}, 0))`,
+      })
+      .from(diario)
+      .groupBy(diario.productoId);
+
+    for (const r of rows) {
+      const id = estimarIndiceDispersion({
+        sumaVentas: Number(r.suma),
+        sumaCuadrados: Number(r.sumaCuadrados),
+        diasVentana: dias,
+      });
+      if (id != null) resultado.set(r.productoId, id);
+    }
+    return resultado;
   },
 
   async obtenerDemanda(empresaId: string): Promise<DemandaProducto[]> {
@@ -268,6 +323,8 @@ export const dssRepository = {
         costoPedido: productos.costoPedido,
         tasaMantenimientoAnual: productos.tasaMantenimientoAnual,
         leadTimeDias: sql<number>`COALESCE(MAX(${productoProveedores.leadTimeDias}), 3)::int`,
+        leadTimeMaxDias: sql<number | null>`MAX(${productoProveedores.leadTimeMaxDias})::int`,
+        intervaloPedidoDias: sql<number | null>`MAX(${productoProveedores.intervaloPedidoDias})::int`,
         loteMinimo: sql<string>`COALESCE(MAX(${productoProveedores.loteMinimo}), 1)::numeric`,
         costoPedidoProveedor: sql<string | null>`MAX(${productoProveedores.costoPedido})::numeric`,
       })
@@ -301,6 +358,8 @@ export const dssRepository = {
       costoPedido: Number(r.costoPedido),
       tasaMantenimientoAnual: Number(r.tasaMantenimientoAnual),
       leadTimeDias: Number(r.leadTimeDias),
+      leadTimeMaxDias: r.leadTimeMaxDias != null ? Number(r.leadTimeMaxDias) : null,
+      intervaloPedidoDias: r.intervaloPedidoDias != null ? Number(r.intervaloPedidoDias) : null,
       loteMinimo: Number(r.loteMinimo),
       costoPedidoProveedor: r.costoPedidoProveedor != null ? Number(r.costoPedidoProveedor) : null,
     }));
@@ -338,13 +397,16 @@ export const dssRepository = {
     `);
   },
 
-  async obtenerPosiciones(empresaId: string, productoId?: string): Promise<FilaPosicionInventario[]> {
+  async obtenerPosiciones(empresaId: string, productoId?: string | string[]): Promise<FilaPosicionInventario[]> {
     const conditions = [
       eq(parametrosCalculo.empresaId, empresaId),
       eq(parametrosCalculo.esVigente, true),
       isNull(productos.deletedAt),
     ];
-    if (productoId) {
+    if (Array.isArray(productoId)) {
+      if (productoId.length === 0) return [];
+      conditions.push(inArray(parametrosCalculo.productoId, productoId));
+    } else if (productoId) {
       conditions.push(eq(parametrosCalculo.productoId, productoId));
     }
 
@@ -408,6 +470,8 @@ export const dssRepository = {
         diasHistorial: parametrosCalculo.diasHistorial,
         diasConVenta: parametrosCalculo.diasConVenta,
         leadTimeDias: sql<number>`COALESCE(MAX(${productoProveedores.leadTimeDias}), 3)::int`,
+        leadTimeMaxDias: sql<number | null>`MAX(${productoProveedores.leadTimeMaxDias})::int`,
+        intervaloPedidoDias: sql<number | null>`MAX(${productoProveedores.intervaloPedidoDias})::int`,
         stockMinimoManual: productos.stockMinimoManual,
         stockMaximoManual: productos.stockMaximoManual,
         stockActual: productos.stockActual,
@@ -461,6 +525,8 @@ export const dssRepository = {
       diasHistorial: Number(r.diasHistorial),
       diasConVenta: Number(r.diasConVenta),
       leadTimeDias: Number(r.leadTimeDias),
+      leadTimeMaxDias: r.leadTimeMaxDias != null ? Number(r.leadTimeMaxDias) : null,
+      intervaloPedidoDias: r.intervaloPedidoDias != null ? Number(r.intervaloPedidoDias) : null,
       stockMinimoManual: r.stockMinimoManual != null ? Number(r.stockMinimoManual) : null,
       stockMaximoManual: r.stockMaximoManual != null ? Number(r.stockMaximoManual) : null,
       stockActual: Number(r.stockActual),

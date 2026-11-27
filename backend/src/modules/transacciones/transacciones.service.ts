@@ -7,6 +7,8 @@ import {
   RegistrarAjusteDto,
   RegistrarDevolucionDto,
   RegistrarVentaPerdidaDto,
+  RegistrarVentaPerdidaBatchDto,
+  RegistrarIngresoBatchDto,
   FiltroTransaccionesDto,
   EstadoPago,
 } from './transacciones.types';
@@ -32,6 +34,27 @@ async function evaluarAlertaPostSalida(empresaId: string, productoId: string): P
     });
     return null;
   }
+}
+
+/** Igual que `evaluarAlertaPostSalida`, para todos los productos de una nota con una sola consulta. */
+async function evaluarAlertasPostSalida(empresaId: string, productoIds: string[]): Promise<AlertaReabastecimiento[]> {
+  try {
+    return await dssService.evaluarPosicionesInventario(empresaId, productoIds);
+  } catch (error) {
+    logger.warn('Evaluación de ROP post-salida falló; se omiten las recomendaciones', {
+      empresaId,
+      productos: productoIds.length,
+      error,
+    });
+    return [];
+  }
+}
+
+/** Busca las transacciones ya registradas con las llaves derivadas de una llave de lote. */
+async function previasDeLote(empresaId: string, llave: string | undefined, productoIds: string[]) {
+  if (!llave) return [];
+  const llaves = [...new Set(productoIds)].map((id) => llaveItemBatch(llave, id));
+  return transaccionesRepository.findByIdempotenciaMany(empresaId, llaves);
 }
 
 export const transaccionesService = {
@@ -75,15 +98,9 @@ export const transaccionesService = {
   async registrarVentaBatch(empresaId: string, data: RegistrarVentaBatchDto) {
     if (data.llaveIdempotencia) {
       // Cada ítem se guarda con su propia llave derivada de la de la nota (ver idempotencia.ts):
-      // un reintento (p. ej. la cola offline) se detecta buscando las llaves derivadas.
-      const llaveNota = data.llaveIdempotencia;
-      const previas = (
-        await Promise.all(
-          data.items.map((item) =>
-            transaccionesRepository.findByIdempotencia(empresaId, llaveItemBatch(llaveNota, item.productoId))
-          )
-        )
-      ).flat();
+      // un reintento (p. ej. la cola offline) se detecta buscando las llaves derivadas, todas
+      // en una sola consulta.
+      const previas = await previasDeLote(empresaId, data.llaveIdempotencia, data.items.map((i) => i.productoId));
       if (previas.length > 0) {
         logger.info('Venta batch duplicada detectada por idempotencia', {
           empresaId,
@@ -106,9 +123,7 @@ export const transaccionesService = {
       estadoPago: data.estadoPago || 'contado',
     });
 
-    const alertas = (
-      await Promise.all(data.items.map((i) => evaluarAlertaPostSalida(empresaId, i.productoId)))
-    ).filter((a): a is AlertaReabastecimiento => a !== null);
+    const alertas = await evaluarAlertasPostSalida(empresaId, data.items.map((i) => i.productoId));
 
     return {
       idempotente: false,
@@ -243,6 +258,63 @@ export const transaccionesService = {
       idempotente: false,
       transaccion,
       mensaje: 'Venta perdida registrada exitosamente',
+    };
+  },
+
+  /** Ventas perdidas de varios productos en una sola llamada (no descuenta stock). */
+  async registrarVentaPerdidaBatch(empresaId: string, data: RegistrarVentaPerdidaBatchDto) {
+    const previas = await previasDeLote(empresaId, data.llaveIdempotencia, data.items.map((i) => i.productoId));
+    if (previas.length > 0) {
+      logger.info('Ventas perdidas por lote duplicadas detectadas por idempotencia', {
+        empresaId,
+        llaveIdempotencia: data.llaveIdempotencia,
+      });
+      return {
+        idempotente: true,
+        transacciones: previas,
+        mensaje: 'Ventas perdidas ya procesadas previamente (Idempotencia)',
+      };
+    }
+
+    const creadas = await transaccionesRepository.registrarVentaPerdidaBatch(empresaId, data);
+    logger.info('Ventas perdidas registradas por lote (no descuentan stock)', {
+      empresaId,
+      totalItems: creadas.length,
+    });
+    return {
+      idempotente: false,
+      transacciones: creadas,
+      totalItems: creadas.length,
+      mensaje: 'Ventas perdidas registradas exitosamente',
+    };
+  },
+
+  /** Ingresos de mercadería de varios productos en una sola llamada. */
+  async registrarIngresoBatch(empresaId: string, data: RegistrarIngresoBatchDto) {
+    const previas = await previasDeLote(empresaId, data.llaveIdempotencia, data.items.map((i) => i.productoId));
+    if (previas.length > 0) {
+      logger.info('Ingresos por lote duplicados detectados por idempotencia', {
+        empresaId,
+        llaveIdempotencia: data.llaveIdempotencia,
+      });
+      return {
+        idempotente: true,
+        transacciones: previas,
+        mensaje: 'Ingresos ya procesados previamente (Idempotencia)',
+      };
+    }
+
+    const resultado = await transaccionesRepository.registrarIngresoBatch(empresaId, data);
+    logger.info('Ingresos de mercadería registrados por lote', {
+      empresaId,
+      totalItems: resultado.transacciones.length,
+    });
+    return {
+      idempotente: false,
+      transacciones: resultado.transacciones,
+      nuevosStocks: resultado.nuevosStocks,
+      totalItems: resultado.transacciones.length,
+      mensaje: 'Ingresos de mercadería registrados exitosamente',
     };
   },
 

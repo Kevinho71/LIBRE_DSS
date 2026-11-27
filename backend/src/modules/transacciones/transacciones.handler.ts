@@ -6,6 +6,8 @@ import {
   registrarAjusteSchema,
   registrarDevolucionSchema,
   registrarVentaPerdidaSchema,
+  registrarVentaPerdidaBatchSchema,
+  registrarIngresoBatchSchema,
   actualizarEstadoPagoSchema,
   filtroTransaccionesSchema,
 } from './transacciones.schema';
@@ -57,6 +59,22 @@ export async function registrarVentaPerdidaHandler(event: LambdaEvent): Promise<
   const rawBody = parseBody(event.body, event.isBase64Encoded);
   const dto = registrarVentaPerdidaSchema.parse(rawBody);
   const result = await transaccionesService.registrarVentaPerdida(empresaId, dto);
+  return created(result);
+}
+
+export async function registrarVentaPerdidaBatchHandler(event: LambdaEvent): Promise<LambdaResponse> {
+  const empresaId = extractTenantId(event);
+  const rawBody = parseBody(event.body, event.isBase64Encoded);
+  const dto = registrarVentaPerdidaBatchSchema.parse(rawBody);
+  const result = await transaccionesService.registrarVentaPerdidaBatch(empresaId, dto);
+  return created(result);
+}
+
+export async function registrarIngresoBatchHandler(event: LambdaEvent): Promise<LambdaResponse> {
+  const empresaId = extractTenantId(event);
+  const rawBody = parseBody(event.body, event.isBase64Encoded);
+  const dto = registrarIngresoBatchSchema.parse(rawBody);
+  const result = await transaccionesService.registrarIngresoBatch(empresaId, dto);
   return created(result);
 }
 

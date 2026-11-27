@@ -109,6 +109,7 @@ export const productosRepository = {
         stockMinimoManual: data.stockMinimoManual != null ? String(data.stockMinimoManual) : null,
         stockMaximoManual: data.stockMaximoManual != null ? String(data.stockMaximoManual) : null,
         origenDato: data.origenDato ?? 'manual',
+        ...(data.fechaHora ? { createdAt: new Date(data.fechaHora), updatedAt: new Date(data.fechaHora) } : {}),
       })
       .returning();
 

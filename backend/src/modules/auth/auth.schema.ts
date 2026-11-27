@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { fechaHoraSchema } from '../../shared/utils/fechaHora';
 
 export const RegisterSchema = z.object({
   nombreEmpresa: z.string().min(2, 'El nombre de la empresa debe tener al menos 2 caracteres').max(255),
@@ -8,6 +9,7 @@ export const RegisterSchema = z.object({
   email: z.string().email('El correo electrónico no es válido').max(255).transform((v) => v.toLowerCase().trim()),
   password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres'),
   aceptaTerminos: z.boolean().optional(),
+  fechaHora: fechaHoraSchema,
 });
 
 export const LoginSchema = z.object({

@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { dssRepository, FilaAsignacionSistema } from './dss.repository';
 import { clasificarAbc, round2, CategoriaAbc } from '../../engine/abcService';
 import { calcularEoq } from '../../engine/eoqService';
-import { calcularRop } from '../../engine/ropService';
+import { calcularRop, obtenerZFactor } from '../../engine/ropService';
 import { calcularPosicionInventario, evaluarReorden } from '../../engine/inventoryPosition';
 import { asignarPolitica, calcularSistemaP } from '../../engine/periodicService';
 import { evaluarFaseArranque, evaluarAlertaMinMax } from '../../engine/coldStartService';
@@ -201,6 +201,9 @@ export const dssService = {
 
   async recalcularEoqRop(empresaId: string, jobId: string = crypto.randomUUID()): Promise<ResultadoRecalculoEoqRop> {
     const filas = await dssRepository.obtenerParametrosLogisticos(empresaId);
+    // Índice de dispersión estimado con las ventas reales de cada producto (si no hay historial
+    // suficiente, el motor usa su valor por defecto).
+    const dispersion = await dssRepository.obtenerIndicesDispersion(empresaId);
     // Tope de capital por pedido configurado por empresa (0 = sin tope).
     const topeCapitalConfig = await dssRepository.obtenerTopeCapitalPedido(empresaId);
     const topeCapitalPedido = topeCapitalConfig > 0 ? topeCapitalConfig : undefined;
@@ -227,6 +230,8 @@ export const dssService = {
             demandaPromedioDiaria: f.demandaPromedioDiaria,
             leadTimeDias: f.leadTimeDias,
             categoriaAbc: f.categoriaAbc!,
+            indiceDispersion: dispersion.get(f.productoId),
+            leadTimeMaxDias: f.leadTimeMaxDias,
           });
           return { productoId: f.productoId, eoq: eoq.eoqRecomendado, rop: rop.rop, ss: rop.ss };
         }
@@ -276,6 +281,14 @@ export const dssService = {
     return { totalAlertas: alertas.length, porCriticidad, alertas };
   },
 
+  /** Igual que `evaluarPosicionInventario`, pero para varios productos con una sola consulta. */
+  async evaluarPosicionesInventario(empresaId: string, productoIds: string[]): Promise<AlertaReabastecimiento[]> {
+    const ids = [...new Set(productoIds)];
+    if (ids.length === 0) return [];
+    const filas = await dssRepository.obtenerPosiciones(empresaId, ids);
+    return filas.map(toAlerta).filter((a): a is AlertaReabastecimiento => a !== null);
+  },
+
   async evaluarPosicionInventario(empresaId: string, productoId: string): Promise<AlertaReabastecimiento | null> {
     const filas = await dssRepository.obtenerPosiciones(empresaId, productoId);
     const fila = filas[0];
@@ -286,6 +299,7 @@ export const dssService = {
 
   async recalcularSistemas(empresaId: string, jobId: string = crypto.randomUUID()): Promise<ResultadoAsignacionSistemas> {
     const filas = await dssRepository.obtenerFilasSistema(empresaId);
+    const dispersion = await dssRepository.obtenerIndicesDispersion(empresaId);
 
     const asignaciones: FilaAsignacionSistema[] = [];
     let productosQ = 0;
@@ -295,7 +309,8 @@ export const dssService = {
     for (const f of filas) {
       if (f.categoriaAbc == null) continue;
 
-      const politica = asignarPolitica(f.categoriaAbc);
+      // Un proveedor con día fijo de pedido (ruta/preventa) impone revisión periódica.
+      const politica = asignarPolitica(f.categoriaAbc, f.intervaloPedidoDias);
       const { fase } = evaluarFaseArranque({ diasHistorial: f.diasHistorial, diasConVenta: f.diasConVenta });
 
       if (politica === 'P') {
@@ -304,6 +319,11 @@ export const dssService = {
           demandaPromedioDiaria: f.demandaPromedioDiaria ?? 0,
           leadTimeDias: f.leadTimeDias,
           eoq: f.eoqCalculado ?? 0,
+          indiceDispersion: dispersion.get(f.productoId),
+          leadTimeMaxDias: f.leadTimeMaxDias,
+          intervaloRevisionDias: f.intervaloPedidoDias,
+          // Con calendario del proveedor, el nivel de servicio es el de la clase ABC del producto.
+          z: f.intervaloPedidoDias != null ? obtenerZFactor(f.categoriaAbc) : undefined,
         });
 
         asignaciones.push({

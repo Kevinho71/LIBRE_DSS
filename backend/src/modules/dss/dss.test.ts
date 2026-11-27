@@ -12,6 +12,8 @@ describe('DSS Service — EOQ/ROP y Alertas (Sprint 4 / LIB-5)', () => {
     vi.restoreAllMocks();
     // Tope de capital por defecto (15.000 Bs) salvo que la prueba lo sobreescriba.
     vi.spyOn(dssRepository, 'obtenerTopeCapitalPedido').mockResolvedValue(15000);
+    // Sin historial de dispersión: el motor usa su valor por defecto (prueba unitaria, sin BD).
+    vi.spyOn(dssRepository, 'obtenerIndicesDispersion').mockResolvedValue(new Map());
   });
 
   describe('recalcularEoqRop (HU-19, HU-20)', () => {
@@ -27,6 +29,8 @@ describe('DSS Service — EOQ/ROP y Alertas (Sprint 4 / LIB-5)', () => {
         leadTimeDias: 3,
         loteMinimo: 1,
         costoPedidoProveedor: 150,
+        leadTimeMaxDias: null,
+        intervaloPedidoDias: null,
       };
 
       vi.spyOn(dssRepository, 'obtenerParametrosLogisticos').mockResolvedValue([fila]);
@@ -56,6 +60,8 @@ describe('DSS Service — EOQ/ROP y Alertas (Sprint 4 / LIB-5)', () => {
         leadTimeDias: 3,
         loteMinimo: 1,
         costoPedidoProveedor: null,
+        leadTimeMaxDias: null,
+        intervaloPedidoDias: null,
       };
 
       vi.spyOn(dssRepository, 'obtenerParametrosLogisticos').mockResolvedValue([fila]);
@@ -80,6 +86,8 @@ describe('DSS Service — EOQ/ROP y Alertas (Sprint 4 / LIB-5)', () => {
         leadTimeDias: 3,
         loteMinimo: 1,
         costoPedidoProveedor: 150,
+        leadTimeMaxDias: null,
+        intervaloPedidoDias: null,
       };
 
       vi.spyOn(dssRepository, 'obtenerTopeCapitalPedido').mockResolvedValue(0);

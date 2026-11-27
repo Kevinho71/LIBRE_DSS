@@ -24,6 +24,8 @@ import {
   registrarAjusteHandler,
   registrarDevolucionHandler,
   registrarVentaPerdidaHandler,
+  registrarVentaPerdidaBatchHandler,
+  registrarIngresoBatchHandler,
   listarTransaccionesHandler,
   obtenerTransaccionesPorNotaHandler,
   actualizarPagoHandler,
@@ -143,6 +145,11 @@ async function router(event: LambdaEvent): Promise<LambdaResponse> {
       if (method === 'POST' && action === 'ajuste') return registrarAjusteHandler(event);
       if (method === 'POST' && action === 'devolucion') return registrarDevolucionHandler(event);
       if (method === 'POST' && action === 'venta-perdida') return registrarVentaPerdidaHandler(event);
+    }
+
+    if (segments.length === 3 && segments[2] === 'batch' && method === 'POST') {
+      if (segments[1] === 'venta-perdida') return registrarVentaPerdidaBatchHandler(event);
+      if (segments[1] === 'ingreso') return registrarIngresoBatchHandler(event);
     }
 
     if (segments.length === 3) {

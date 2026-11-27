@@ -3,6 +3,7 @@ import { RegisterDto, LoginDto, AuthResponseDto, UserSummaryDto, EmpresaSummaryD
 import { ConflictError, UnauthorizedError, NotFoundError } from '../../shared/errors/AppError';
 import { hashPassword, verifyPassword } from '../../shared/utils/password';
 import { signJwt } from '../../shared/utils/jwt';
+import { aFecha } from '../../shared/utils/fechaHora';
 import { logger } from '../../shared/utils/logger';
 
 export const authService = {
@@ -19,12 +20,14 @@ export const authService = {
         nombre: dto.nombreEmpresa,
         nit: dto.nit,
         plan: dto.plan,
+        createdAt: aFecha(dto.fechaHora),
       },
       {
         nombre: dto.nombreUsuario,
         email: dto.email,
         passwordHash,
         rol: 'administrador',
+        createdAt: aFecha(dto.fechaHora),
       }
     );
 
