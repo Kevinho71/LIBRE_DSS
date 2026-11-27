@@ -1,6 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { dssApi } from '@/api/dss.api';
-import type { ExplicacionAlertaResponse, PanelAlertas, ResultadoRecalculoEoqRop } from '@libredss/shared';
+import type {
+  ExplicacionAlertaResponse,
+  PanelAlertas,
+  PanelRevisionPeriodica,
+  ResultadoRecalculoCompleto,
+  ResultadoRecalculoEoqRop,
+} from '@libredss/shared';
 
 const ALERTAS_STALE_TIME = 30_000;
 
@@ -23,6 +29,32 @@ export function useRecalcularEoqRop() {
     mutationFn: () => dssApi.recalcularEoqRop(),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ALERTAS_QUERY_KEY });
+    },
+  });
+}
+
+/** Clave de las sugerencias de revisión periódica (Sistema P). */
+export const REVISION_PERIODICA_QUERY_KEY = ['dss', 'alertas-revision-periodica'] as const;
+
+/** Pedido sugerido q = T − posición para los productos del Sistema P. */
+export function useRevisionPeriodica() {
+  return useQuery<PanelRevisionPeriodica>({
+    queryKey: REVISION_PERIODICA_QUERY_KEY,
+    queryFn: () => dssApi.obtenerRevisionPeriodica(),
+    staleTime: ALERTAS_STALE_TIME,
+  });
+}
+
+/**
+ * Recalcula ABC → EOQ/ROP → sistemas P/Q en orden y refresca todo lo que depende del motor
+ * (alertas, clasificación, políticas y sugerencias). Es la secuencia del trabajo nocturno.
+ */
+export function useRecalcularTodo() {
+  const queryClient = useQueryClient();
+  return useMutation<ResultadoRecalculoCompleto, unknown, void>({
+    mutationFn: () => dssApi.recalcularTodo(),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['dss'] });
     },
   });
 }

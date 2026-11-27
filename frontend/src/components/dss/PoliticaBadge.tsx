@@ -8,7 +8,7 @@ const CONFIG: Record<
   { variant: 'freemium' | 'secondary'; label: string; descripcion: string }
 > = {
   Q: { variant: 'freemium', label: 'Sistema Q', descripcion: 'Revisión continua — clases A y B (HU-23)' },
-  P: { variant: 'secondary', label: 'Sistema P', descripcion: 'Revisión periódica — clase C (HU-23)' },
+  P: { variant: 'secondary', label: 'Sistema P', descripcion: 'Revisión periódica — clase C o proveedor con día fijo de pedido (HU-23)' },
 };
 
 export const DESCRIPCION_POLITICA: Record<PoliticaRevision, string> = {

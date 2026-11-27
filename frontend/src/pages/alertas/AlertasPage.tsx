@@ -8,7 +8,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ClaseAbcBadge } from '@/components/abc/ClaseAbcBadge';
 import { ReabastecimientoBadge } from '@/components/dss/ReabastecimientoBadge';
 import { ExplicacionDialog } from '@/components/dss/ExplicacionDialog';
-import { useAlertasReabastecimiento, useRecalcularEoqRop } from '@/hooks/useAlertas';
+import { MinMaxAlertasCard } from '@/components/dss/MinMaxAlertasCard';
+import { RevisionPeriodicaCard } from '@/components/dss/RevisionPeriodicaCard';
+import { useAlertasReabastecimiento, useRecalcularEoqRop, useRecalcularTodo } from '@/hooks/useAlertas';
 import { useAuth } from '@/context/AuthContext';
 import { ApiError } from '@/api/client';
 import { ROUTES } from '@/lib/routes';
@@ -44,6 +46,7 @@ export const AlertasPage: React.FC = () => {
 
   const alertasQuery = useAlertasReabastecimiento();
   const recalcular = useRecalcularEoqRop();
+  const recalcularTodo = useRecalcularTodo();
   const [explicando, setExplicando] = useState<AlertaReabastecimiento | null>(null);
 
   const panel = alertasQuery.data;
@@ -64,17 +67,42 @@ export const AlertasPage: React.FC = () => {
             Productos bajo el punto de reorden (ROP), priorizados por criticidad ABC con cantidad sugerida (EOQ).
           </p>
         </div>
-        {esAdmin && (
+        <div className="flex flex-wrap gap-2">
           <Button
             type="button"
-            onClick={() => recalcular.mutate()}
-            disabled={recalcular.isPending}
-            aria-label="Recalcular EOQ y ROP"
+            variant="outline"
+            onClick={() => void alertasQuery.refetch()}
+            disabled={alertasQuery.isFetching}
+            aria-label="Actualizar alertas"
           >
-            {recalcular.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-            Recalcular EOQ/ROP
+            {alertasQuery.isFetching ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+            Actualizar alertas
           </Button>
-        )}
+          {esAdmin && (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => recalcular.mutate()}
+                disabled={recalcular.isPending || recalcularTodo.isPending}
+                aria-label="Recalcular EOQ y ROP"
+              >
+                {recalcular.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                Recalcular EOQ/ROP
+              </Button>
+              <Button
+                type="button"
+                onClick={() => recalcularTodo.mutate()}
+                disabled={recalcularTodo.isPending || recalcular.isPending}
+                aria-label="Recalcular todo el motor"
+                title="Clasificación ABC, EOQ/ROP y sistemas P/Q, en ese orden"
+              >
+                {recalcularTodo.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                Recalcular todo
+              </Button>
+            </>
+          )}
+        </div>
       </div>
 
       {recalcular.isError && (
@@ -83,6 +111,26 @@ export const AlertasPage: React.FC = () => {
             {recalcular.error instanceof ApiError
               ? recalcular.error.message
               : 'No se pudieron recalcular los parámetros EOQ/ROP.'}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {recalcularTodo.isError && (
+        <Alert variant="destructive">
+          <AlertDescription>
+            {recalcularTodo.error instanceof ApiError
+              ? recalcularTodo.error.message
+              : 'No se pudo recalcular el motor (ABC, EOQ/ROP y sistemas).'}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {recalcularTodo.isSuccess && (
+        <Alert>
+          <AlertDescription>
+            Motor recalculado: {recalcularTodo.data.abc.totalProductos} producto(s) clasificados,{' '}
+            {recalcularTodo.data.sistemas.productosQ} en Sistema Q, {recalcularTodo.data.sistemas.productosP} en
+            Sistema P y {recalcularTodo.data.sistemas.enFase3} con el motor cuantitativo activo.
           </AlertDescription>
         </Alert>
       )}
@@ -100,7 +148,11 @@ export const AlertasPage: React.FC = () => {
       ) : alertas.length === 0 ? (
         <Alert>
           <AlertDescription>
-            No hay alertas de reabastecimiento. {esAdmin ? 'Usa "Recalcular EOQ/ROP" para actualizar los parámetros.' : 'Todos los productos tienen cobertura suficiente.'}
+            No hay alertas de reabastecimiento: ningún producto tiene su posición de inventario (stock + en tránsito) en o
+            bajo su punto de reorden.{' '}
+            {esAdmin
+              ? 'Si cargaste ventas o cambiaste parámetros, usa "Recalcular todo" para actualizar los cálculos.'
+              : 'Todos los productos tienen cobertura suficiente.'}
           </AlertDescription>
         </Alert>
       ) : (
@@ -206,6 +258,10 @@ export const AlertasPage: React.FC = () => {
           </Card>
         </>
       )}
+
+      <RevisionPeriodicaCard />
+
+      <MinMaxAlertasCard />
 
       <ExplicacionDialog
         open={Boolean(explicando)}
