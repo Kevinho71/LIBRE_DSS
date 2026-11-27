@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import crypto from 'crypto';
 import { dssService } from './dss.service';
 import { dssRepository } from './dss.repository';
-import { FilaLogistica, FilaPosicionInventario } from './dss.repository';
+import { FilaLogistica, FilaPosicionInventario, FilaSistema } from './dss.repository';
 import { clock } from '../../shared/utils/clock';
 
 describe('DSS Service — EOQ/ROP y Alertas (Sprint 4 / LIB-5)', () => {
@@ -185,6 +185,103 @@ describe('DSS Service — EOQ/ROP y Alertas (Sprint 4 / LIB-5)', () => {
 
       const res = await dssService.evaluarPosicionInventario(empresaId, 'p1');
       expect(res).toBeNull();
+    });
+  });
+
+  describe('recalcularTodo', () => {
+    it('ejecuta ABC, EOQ/ROP y sistemas P/Q en ese orden con un mismo jobId', async () => {
+      const orden: string[] = [];
+      const jobs: string[] = [];
+      vi.spyOn(dssService, 'recalcularAbc').mockImplementation(async (_e, jobId) => {
+        orden.push('abc');
+        jobs.push(jobId as string);
+        return { jobId: jobId as string, totalProductos: 2, valorConsumoTotal: 100, fechaCalculo: 'x' };
+      });
+      vi.spyOn(dssService, 'recalcularEoqRop').mockImplementation(async (_e, jobId) => {
+        orden.push('eoq');
+        jobs.push(jobId as string);
+        return { jobId: jobId as string, productosProcesados: 2, productosConParametrosCuantitativos: 2, fechaCalculo: 'x' };
+      });
+      vi.spyOn(dssService, 'recalcularSistemas').mockImplementation(async (_e, jobId) => {
+        orden.push('sistemas');
+        jobs.push(jobId as string);
+        return { jobId: jobId as string, totalProductos: 2, productosQ: 1, productosP: 1, enFase3: 2, fechaCalculo: 'x' };
+      });
+
+      const res = await dssService.recalcularTodo(empresaId);
+
+      expect(orden).toEqual(['abc', 'eoq', 'sistemas']);
+      expect(new Set(jobs).size).toBe(1);
+      expect(res.jobId).toBe(jobs[0]);
+      expect(res.sistemas.productosP).toBe(1);
+    });
+  });
+
+  describe('obtenerRevisionPeriodica (Sistema P)', () => {
+    const base: FilaSistema = {
+      productoId: 'x',
+      categoriaAbc: 'C',
+      politica: 'Q',
+      faseArranque: 1,
+      demandaPromedioDiaria: 5,
+      demandaAnual: 1825,
+      leadTimeDias: 2,
+      leadTimeMaxDias: null,
+      intervaloPedidoDias: null,
+      eoqCalculado: 100,
+      ropCalculado: null,
+      stockSeguridadCalculado: 14.8,
+      intervaloRevisionDias: 7,
+      nivelObjetivoT: 60,
+      diasHistorial: 80,
+      diasConVenta: 70,
+      stockMinimoManual: null,
+      stockMaximoManual: null,
+      stockActual: 30,
+      sku: 'C1',
+      nombre: 'Producto C',
+    };
+
+    it('sugiere q = T − (stock + en tránsito) solo para productos del Sistema P', async () => {
+      vi.spyOn(dssRepository, 'obtenerFilasSistema').mockResolvedValue([
+        { ...base, productoId: 'c1', stockActual: 30 },
+        { ...base, productoId: 'c2', stockActual: 70 }, // por encima de T: no pide
+        { ...base, productoId: 'a1', categoriaAbc: 'A', nombre: 'Clase A sin calendario' }, // Q: no aplica
+        { ...base, productoId: 'a2', categoriaAbc: 'A', intervaloPedidoDias: 7, stockActual: 10, nombre: 'A con preventista' },
+        { ...base, productoId: 'c3', nivelObjetivoT: null }, // sin T calculado: se omite
+      ]);
+      vi.spyOn(dssRepository, 'obtenerPosiciones').mockResolvedValue([
+        { productoId: 'c1', categoriaAbc: 'C', ropCalculado: null, eoqCalculado: 100, stockSeguridadCalculado: 14.8, stockActual: 30, enTransito: 10, sku: 'C1', nombre: 'Producto C' },
+      ]);
+
+      const panel = await dssService.obtenerRevisionPeriodica(empresaId);
+
+      expect(panel.sugerencias.map((s) => s.productoId)).toEqual(['a2', 'c1']);
+      const c1 = panel.sugerencias.find((s) => s.productoId === 'c1')!;
+      expect(c1.posicionInventario).toBe(40);
+      expect(c1.cantidadSugerida).toBe(20);
+      const a2 = panel.sugerencias.find((s) => s.productoId === 'a2')!;
+      expect(a2.cantidadSugerida).toBe(50);
+      expect(panel.totalSugerencias).toBe(2);
+    });
+  });
+
+  describe('obtenerSistemas: política y fase vigentes', () => {
+    it('deriva la política y la fase del estado actual aunque la fila guardada sea la de por defecto', async () => {
+      vi.spyOn(dssRepository, 'obtenerFilasSistema').mockResolvedValue([
+        {
+          productoId: 'k1', categoriaAbc: 'C', politica: 'Q', faseArranque: 1, demandaPromedioDiaria: 3, demandaAnual: 1095,
+          leadTimeDias: 3, leadTimeMaxDias: null, intervaloPedidoDias: null, eoqCalculado: 90, ropCalculado: 12, stockSeguridadCalculado: 4,
+          intervaloRevisionDias: null, nivelObjetivoT: null, diasHistorial: 80, diasConVenta: 80, stockMinimoManual: null,
+          stockMaximoManual: null, stockActual: 20, sku: 'K1', nombre: 'Sal 1 kg',
+        },
+      ]);
+
+      const { items } = await dssService.obtenerSistemas(empresaId);
+
+      expect(items[0].politica).toBe('P');
+      expect(items[0].faseArranque).toBe(3);
+      expect(items[0].cuantitativoHabilitado).toBe(true);
     });
   });
 

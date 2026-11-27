@@ -4,7 +4,7 @@ import { clasificarAbc, round2, CategoriaAbc } from '../../engine/abcService';
 import { calcularEoq } from '../../engine/eoqService';
 import { calcularRop, obtenerZFactor } from '../../engine/ropService';
 import { calcularPosicionInventario, evaluarReorden } from '../../engine/inventoryPosition';
-import { asignarPolitica, calcularSistemaP } from '../../engine/periodicService';
+import { asignarPolitica, calcularSistemaP, calcularSugerenciaPedido } from '../../engine/periodicService';
 import { evaluarFaseArranque, evaluarAlertaMinMax } from '../../engine/coldStartService';
 import { consolidarPedidoProveedor } from '../../engine/consolidacion';
 import { generarExplicacionBase } from '../../engine/explicador';
@@ -33,6 +33,9 @@ import {
   PanelAlertasMinMax,
   SugerenciaProveedor,
   ExplicacionAlerta,
+  ResultadoRecalculoCompleto,
+  PanelRevisionPeriodica,
+  SugerenciaRevisionPeriodica,
 } from './dss.types';
 
 const DIAS_ANIO = 365;
@@ -372,13 +375,78 @@ export const dssService = {
     };
   },
 
+  /**
+   * Ejecuta en orden ABC → EOQ/ROP → sistemas P/Q con un mismo `jobId`. Es la misma secuencia
+   * del trabajo nocturno; cada paso depende del anterior (la clase fija z y la política, y el
+   * EOQ/ROP alimenta las alertas), por lo que correrlos sueltos puede dejar datos desfasados.
+   */
+  async recalcularTodo(empresaId: string): Promise<ResultadoRecalculoCompleto> {
+    const jobId = crypto.randomUUID();
+    const abc = await dssService.recalcularAbc(empresaId, jobId);
+    const eoqRop = await dssService.recalcularEoqRop(empresaId, jobId);
+    const sistemas = await dssService.recalcularSistemas(empresaId, jobId);
+    return { jobId, abc, eoqRop, sistemas, fechaCalculo: clock.now().toISOString() };
+  },
+
+  /**
+   * Pedido sugerido para los productos del Sistema P (clase C o proveedor con día fijo):
+   * q = T − posición de inventario (stock + en tránsito). Aplica si hoy es día de revisión;
+   * el sistema no conoce el calendario concreto del proveedor, solo su intervalo R.
+   */
+  async obtenerRevisionPeriodica(empresaId: string): Promise<PanelRevisionPeriodica> {
+    const [filas, posiciones] = await Promise.all([
+      dssRepository.obtenerFilasSistema(empresaId),
+      dssRepository.obtenerPosiciones(empresaId),
+    ]);
+    const enTransito = new Map(posiciones.map((p) => [p.productoId, p.enTransito]));
+    const peso: Record<CategoriaAbc, number> = { A: 0, B: 1, C: 2 };
+
+    const sugerencias: SugerenciaRevisionPeriodica[] = [];
+    for (const f of filas) {
+      if (f.categoriaAbc == null || f.nivelObjetivoT == null) continue;
+      if (asignarPolitica(f.categoriaAbc, f.intervaloPedidoDias) !== 'P') continue;
+
+      const transito = enTransito.get(f.productoId) ?? 0;
+      const posicion = calcularPosicionInventario({ stockActual: f.stockActual, enTransito: transito });
+      const cantidad = calcularSugerenciaPedido(f.nivelObjetivoT, posicion);
+      if (cantidad <= 0) continue;
+
+      const { fase, cuantitativoHabilitado } = evaluarFaseArranque({
+        diasHistorial: f.diasHistorial,
+        diasConVenta: f.diasConVenta,
+      });
+      sugerencias.push({
+        productoId: f.productoId,
+        sku: f.sku,
+        nombre: f.nombre,
+        categoriaAbc: f.categoriaAbc,
+        faseArranque: fase,
+        cuantitativoHabilitado,
+        intervaloRevisionDias: f.intervaloRevisionDias,
+        nivelObjetivoT: round2(f.nivelObjetivoT),
+        stockActual: round2(f.stockActual),
+        enTransito: round2(transito),
+        posicionInventario: round2(posicion),
+        cantidadSugerida: round2(cantidad),
+      });
+    }
+
+    sugerencias.sort(
+      (a, b) => peso[a.categoriaAbc] - peso[b.categoriaAbc] || b.cantidadSugerida - a.cantidadSugerida
+    );
+    return { totalSugerencias: sugerencias.length, sugerencias };
+  },
+
   async obtenerSistemas(empresaId: string): Promise<ListadoSistemas> {
     const filas = await dssRepository.obtenerFilasSistema(empresaId);
 
     const items = filas
       .filter((f) => f.categoriaAbc !== null)
       .map((f) => {
-        const { cuantitativoHabilitado } = evaluarFaseArranque({
+        // Política y fase se derivan de la clase, el calendario del proveedor y el historial
+        // actuales: la fila guardada solo vale desde el último recálculo (por defecto Q y fase 1),
+        // y mostrarla tal cual dejaba listados desfasados si no se recalculaban los sistemas.
+        const { fase, cuantitativoHabilitado } = evaluarFaseArranque({
           diasHistorial: f.diasHistorial,
           diasConVenta: f.diasConVenta,
         });
@@ -388,8 +456,8 @@ export const dssService = {
           sku: f.sku,
           nombre: f.nombre,
           categoriaAbc: f.categoriaAbc as CategoriaAbc,
-          politica: f.politica,
-          faseArranque: f.faseArranque,
+          politica: asignarPolitica(f.categoriaAbc as CategoriaAbc, f.intervaloPedidoDias),
+          faseArranque: fase,
           cuantitativoHabilitado,
           diasHistorial: f.diasHistorial,
           diasConVenta: f.diasConVenta,

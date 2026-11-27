@@ -39,6 +39,8 @@ import {
   recalcularEoqRopHandler,
   obtenerAlertasHandler,
   recalcularSistemasHandler,
+  recalcularTodoHandler,
+  obtenerRevisionPeriodicaHandler,
   obtenerSistemasHandler,
   obtenerAlertasMinMaxHandler,
   retrospectivaHandler,
@@ -184,6 +186,14 @@ async function router(event: LambdaEvent): Promise<LambdaResponse> {
 
     if (segments.length === 2 && segments[1] === 'alertas' && method === 'GET') {
       return obtenerAlertasHandler(event);
+    }
+
+    if (segments.length === 2 && segments[1] === 'alertas-revision-periodica' && method === 'GET') {
+      return obtenerRevisionPeriodicaHandler(event);
+    }
+
+    if (segments.length === 2 && segments[1] === 'recalcular-todo' && method === 'POST') {
+      return recalcularTodoHandler(event);
     }
 
     if (segments.length === 2 && segments[1] === 'alertas-min-max' && method === 'GET') {

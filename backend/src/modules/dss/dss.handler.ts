@@ -110,3 +110,15 @@ export async function actualizarConfiguracionHandler(event: LambdaEvent): Promis
   const result = await dssService.actualizarConfiguracion(empresaId, dto);
   return ok(result);
 }
+
+export async function recalcularTodoHandler(event: LambdaEvent): Promise<LambdaResponse> {
+  const empresaId = extractTenantId(event);
+  const result = await dssService.recalcularTodo(empresaId);
+  return ok(result);
+}
+
+export async function obtenerRevisionPeriodicaHandler(event: LambdaEvent): Promise<LambdaResponse> {
+  const empresaId = extractTenantId(event);
+  const result = await dssService.obtenerRevisionPeriodica(empresaId);
+  return ok(result);
+}
