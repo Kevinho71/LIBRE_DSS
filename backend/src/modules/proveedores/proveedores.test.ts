@@ -97,6 +97,8 @@ describe('Proveedores Service Unit Tests', () => {
         costoPedido: '50.00',
         loteMinimo: '10.00',
         esPrincipal: true,
+        leadTimeMaxDias: null,
+        intervaloPedidoDias: null,
       });
 
       const vinculo = await proveedoresService.asociarAProducto(empresaId, productoId, {

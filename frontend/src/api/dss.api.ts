@@ -4,9 +4,11 @@ import type {
   ListadoSistemas,
   PanelAlertas,
   PanelAlertasMinMax,
+  PanelRevisionPeriodica,
   ReportePareto,
   ResultadoAsignacionSistemas,
   ResultadoRecalculoAbc,
+  ResultadoRecalculoCompleto,
   ResultadoRecalculoEoqRop,
   ResumenAbc,
 } from '@libredss/shared';
@@ -36,6 +38,12 @@ export const dssApi = {
 
   /** Alertas por umbral Min/Max de productos en arranque en frío (HU-38). */
   obtenerAlertasMinMax: () => client.get<PanelAlertasMinMax>('/dss/alertas-min-max'),
+
+  /** Recalcula ABC → EOQ/ROP → sistemas P/Q en orden (la misma secuencia del trabajo nocturno). */
+  recalcularTodo: () => client.post<ResultadoRecalculoCompleto>('/dss/recalcular-todo'),
+
+  /** Pedido sugerido (q = T − posición) de los productos en revisión periódica (Sistema P). */
+  obtenerRevisionPeriodica: () => client.get<PanelRevisionPeriodica>('/dss/alertas-revision-periodica'),
 
   /** Explicación en lenguaje natural de una alerta de reabastecimiento (HU-34). */
   explicarAlerta: (productoId: string) =>

@@ -24,6 +24,8 @@ import {
   registrarAjusteHandler,
   registrarDevolucionHandler,
   registrarVentaPerdidaHandler,
+  registrarVentaPerdidaBatchHandler,
+  registrarIngresoBatchHandler,
   listarTransaccionesHandler,
   obtenerTransaccionesPorNotaHandler,
   actualizarPagoHandler,
@@ -37,6 +39,8 @@ import {
   recalcularEoqRopHandler,
   obtenerAlertasHandler,
   recalcularSistemasHandler,
+  recalcularTodoHandler,
+  obtenerRevisionPeriodicaHandler,
   obtenerSistemasHandler,
   obtenerAlertasMinMaxHandler,
   retrospectivaHandler,
@@ -145,6 +149,11 @@ async function router(event: LambdaEvent): Promise<LambdaResponse> {
       if (method === 'POST' && action === 'venta-perdida') return registrarVentaPerdidaHandler(event);
     }
 
+    if (segments.length === 3 && segments[2] === 'batch' && method === 'POST') {
+      if (segments[1] === 'venta-perdida') return registrarVentaPerdidaBatchHandler(event);
+      if (segments[1] === 'ingreso') return registrarIngresoBatchHandler(event);
+    }
+
     if (segments.length === 3) {
       if (segments[1] === 'notas' && method === 'GET') {
         return obtenerTransaccionesPorNotaHandler(event, segments[2]);
@@ -177,6 +186,14 @@ async function router(event: LambdaEvent): Promise<LambdaResponse> {
 
     if (segments.length === 2 && segments[1] === 'alertas' && method === 'GET') {
       return obtenerAlertasHandler(event);
+    }
+
+    if (segments.length === 2 && segments[1] === 'alertas-revision-periodica' && method === 'GET') {
+      return obtenerRevisionPeriodicaHandler(event);
+    }
+
+    if (segments.length === 2 && segments[1] === 'recalcular-todo' && method === 'POST') {
+      return recalcularTodoHandler(event);
     }
 
     if (segments.length === 2 && segments[1] === 'alertas-min-max' && method === 'GET') {

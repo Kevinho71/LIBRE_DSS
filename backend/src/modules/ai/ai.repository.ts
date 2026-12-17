@@ -11,6 +11,7 @@ export interface CreateIngestaInput {
   fechaEvento: string | null;
   items: Record<string, unknown> | null;
   llaveIdempotencia: string | null;
+  createdAt?: Date;
 }
 
 export interface ConfirmarResultado {
@@ -30,6 +31,7 @@ export const aiRepository = {
         fechaEvento: input.fechaEvento,
         items: input.items as never,
         llaveIdempotencia: input.llaveIdempotencia,
+        ...(input.createdAt ? { createdAt: input.createdAt, updatedAt: input.createdAt } : {}),
       })
       .returning();
     return row;

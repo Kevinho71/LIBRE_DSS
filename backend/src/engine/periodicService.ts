@@ -7,9 +7,16 @@
  * Stock de seguridad del período de protección R + L: SS_P = z * sigma_d * sqrt(R + L), con z = 1.28.
  * Nivel objetivo de inventario: T = d * (R + L) + SS_P.
  * Sugerencia de pedido al cumplirse el ciclo de revisión: q = max(0, T - IP).
+ *
+ * Motor v2:
+ *  - Si el proveedor solo toma pedidos cada R días (preventista semanal, ruta), el producto usa
+ *    revisión periódica con ese R fijo, cualquiera sea su clase, y el z de su clase ABC: el ROP
+ *    continuo no sirve si no se puede pedir cualquier día.
+ *  - El período de protección incluye la variabilidad del lead time (ver ropService).
  */
 
 import { CategoriaAbc } from './abcService';
+import { estadisticasLeadTime } from './ropService';
 
 export type PoliticaInventario = 'Q' | 'P';
 
@@ -18,6 +25,9 @@ export interface ParametrosSistemaP {
   leadTimeDias: number; // L (días)
   eoq: number; // EOQ recomendado (el backend lo deriva con H = i * C; el catálogo PoC usa H explícito)
   indiceDispersion?: number; // ID (por defecto 1.6)
+  z?: number; // factor de servicio (por defecto Z_SISTEMA_P)
+  intervaloRevisionDias?: number | null; // R fijo impuesto por el proveedor (opcional)
+  leadTimeMaxDias?: number | null; // lo máximo que suele tardar el proveedor (opcional)
 }
 
 export interface ResultadoSistemaP {
@@ -36,23 +46,28 @@ export const INDICE_DISPERSION_DEFAULT = 1.6;
  *  - Clases A y B: Revisión Continua (Sistema Q).
  *  - Clase C: Revisión Periódica (Sistema P).
  */
-export function asignarPolitica(categoria: CategoriaAbc): PoliticaInventario {
+export function asignarPolitica(categoria: CategoriaAbc, intervaloPedidoDias?: number | null): PoliticaInventario {
+  if (intervaloPedidoDias != null && intervaloPedidoDias > 0) return 'P';
   return categoria === 'C' ? 'P' : 'Q';
 }
 
 export function calcularSistemaP(p: ParametrosSistemaP): ResultadoSistemaP {
   const d = Math.max(0, p.demandaPromedioDiaria);
-  const L = Math.max(1, p.leadTimeDias);
+  const { medio: L, sigma: sigmaL } = estadisticasLeadTime(p.leadTimeDias, p.leadTimeMaxDias);
   const ID = p.indiceDispersion ?? INDICE_DISPERSION_DEFAULT;
+  const z = p.z ?? Z_SISTEMA_P;
 
   const sigmaD = Math.sqrt(ID * d);
 
   const rCalculado = d > 0 ? Math.round(p.eoq / d) : INTERVALO_MINIMO_REVISION;
-  const R = Math.max(INTERVALO_MINIMO_REVISION, rCalculado);
+  const R = p.intervaloRevisionDias != null && p.intervaloRevisionDias > 0
+    ? p.intervaloRevisionDias
+    : Math.max(INTERVALO_MINIMO_REVISION, rCalculado);
 
   // SS_P y T se calculan con precisión completa y se redondean solo al final,
   // de modo que T incorpore el SS_P sin redondeo intermedio (oráculo PROD-004).
-  const ssP = Z_SISTEMA_P * sigmaD * Math.sqrt(R + L);
+  const sigmaProteccion = Math.sqrt((R + L) * sigmaD * sigmaD + d * d * sigmaL * sigmaL);
+  const ssP = z * sigmaProteccion;
   const T = d * (R + L) + ssP;
 
   return {

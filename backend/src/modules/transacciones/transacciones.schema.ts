@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { fechaHoraSchema } from '../../shared/utils/fechaHora';
 
 const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -11,6 +12,7 @@ export const registrarVentaSchema = z.object({
   fechaEvento: z.string().regex(dateRegex, 'fechaEvento debe tener formato YYYY-MM-DD').optional(),
   llaveIdempotencia: z.string().max(64, 'llaveIdempotencia no puede exceder 64 caracteres').optional(),
   motivo: z.string().max(255).optional(),
+  fechaHora: fechaHoraSchema,
 });
 
 export const itemVentaBatchSchema = z.object({
@@ -67,6 +69,35 @@ export const registrarVentaPerdidaSchema = z.object({
   cantidad: z.number().positive('La cantidad perdida debe ser mayor a 0'),
   costoUnitarioHistorico: z.number().nonnegative('El costo histórico no puede ser negativo').optional(),
   precioVentaHistorico: z.number().nonnegative('El precio de venta histórico no puede ser negativo').optional(),
+  motivo: z.string().max(255).optional(),
+  fechaEvento: z.string().regex(dateRegex, 'fechaEvento debe tener formato YYYY-MM-DD').optional(),
+  llaveIdempotencia: z.string().max(64).optional(),
+});
+
+export const registrarVentaPerdidaBatchSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        productoId: z.string().uuid('productoId debe ser un UUID válido'),
+        cantidad: z.number().positive('La cantidad perdida debe ser mayor a 0'),
+      })
+    )
+    .min(1, 'Debe incluir al menos un producto'),
+  motivo: z.string().max(255).optional(),
+  fechaEvento: z.string().regex(dateRegex, 'fechaEvento debe tener formato YYYY-MM-DD').optional(),
+  llaveIdempotencia: z.string().max(64).optional(),
+});
+
+export const registrarIngresoBatchSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        productoId: z.string().uuid('productoId debe ser un UUID válido'),
+        cantidad: z.number().positive('La cantidad debe ser mayor a 0'),
+        esUnidadCompra: z.boolean().default(false),
+      })
+    )
+    .min(1, 'Debe incluir al menos un producto'),
   motivo: z.string().max(255).optional(),
   fechaEvento: z.string().regex(dateRegex, 'fechaEvento debe tener formato YYYY-MM-DD').optional(),
   llaveIdempotencia: z.string().max(64).optional(),

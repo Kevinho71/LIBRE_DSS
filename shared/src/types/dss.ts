@@ -187,3 +187,37 @@ export interface PanelAlertasMinMax {
   totalAlertas: number;
   alertas: AlertaMinMax[];
 }
+
+// ==========================================
+// Recálculo completo y sugerencias de revisión periódica (Sistema P)
+// ==========================================
+
+/** Resultado de ejecutar ABC → EOQ/ROP → sistemas P/Q en orden y con el mismo jobId. */
+export interface ResultadoRecalculoCompleto {
+  jobId: string;
+  abc: ResultadoRecalculoAbc;
+  eoqRop: ResultadoRecalculoEoqRop;
+  sistemas: ResultadoAsignacionSistemas;
+  fechaCalculo: string;
+}
+
+/** Pedido sugerido de un producto del Sistema P: q = T − posición de inventario. */
+export interface SugerenciaRevisionPeriodica {
+  productoId: string;
+  sku: string | null;
+  nombre: string;
+  categoriaAbc: CategoriaAbc;
+  faseArranque: FaseArranque;
+  cuantitativoHabilitado: boolean;
+  intervaloRevisionDias: number | null;
+  nivelObjetivoT: number;
+  stockActual: number;
+  enTransito: number;
+  posicionInventario: number;
+  cantidadSugerida: number;
+}
+
+export interface PanelRevisionPeriodica {
+  totalSugerencias: number;
+  sugerencias: SugerenciaRevisionPeriodica[];
+}

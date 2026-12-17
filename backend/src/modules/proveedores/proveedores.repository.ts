@@ -84,6 +84,8 @@ export const proveedoresRepository = {
           costoPedido: String(data.costoPedido ?? 50.00),
           loteMinimo: String(data.loteMinimo ?? 1),
           esPrincipal: data.esPrincipal ?? true,
+          leadTimeMaxDias: data.leadTimeMaxDias ?? null,
+          intervaloPedidoDias: data.intervaloPedidoDias ?? null,
         })
         .where(eq(productoProveedores.id, existing.id))
         .returning();
@@ -103,6 +105,8 @@ export const proveedoresRepository = {
         costoPedido: String(data.costoPedido ?? 50.00),
         loteMinimo: String(data.loteMinimo ?? 1),
         esPrincipal: data.esPrincipal ?? true,
+        leadTimeMaxDias: data.leadTimeMaxDias ?? null,
+        intervaloPedidoDias: data.intervaloPedidoDias ?? null,
       })
       .returning();
 

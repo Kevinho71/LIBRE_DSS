@@ -22,6 +22,9 @@ vi.mock('@/api/dss.api', () => ({
   dssApi: {
     obtenerAlertas: vi.fn(),
     recalcularEoqRop: vi.fn(),
+    recalcularTodo: vi.fn(),
+    obtenerRevisionPeriodica: vi.fn(),
+    obtenerAlertasMinMax: vi.fn(),
     explicarAlerta: vi.fn(),
   },
 }));
@@ -31,6 +34,9 @@ import { dssApi } from '@/api/dss.api';
 const mockAlertas = vi.mocked(dssApi.obtenerAlertas);
 const mockRecalcular = vi.mocked(dssApi.recalcularEoqRop);
 const mockExplicar = vi.mocked(dssApi.explicarAlerta);
+const mockTodo = vi.mocked(dssApi.recalcularTodo);
+const mockRevision = vi.mocked(dssApi.obtenerRevisionPeriodica);
+const mockMinMax = vi.mocked(dssApi.obtenerAlertasMinMax);
 
 function renderAlertas() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -48,6 +54,11 @@ describe('AlertasPage (HU-21, HU-22)', () => {
     mockAlertas.mockReset();
     mockRecalcular.mockReset();
     mockExplicar.mockReset();
+    mockTodo.mockReset();
+    mockRevision.mockReset();
+    mockMinMax.mockReset();
+    mockRevision.mockResolvedValue({ totalSugerencias: 0, sugerencias: [] });
+    mockMinMax.mockResolvedValue({ totalAlertas: 0, alertas: [] });
   });
 
   it('lista las alertas priorizadas con estado, dÃ©ficit y cantidad sugerida (EOQ)', async () => {
@@ -160,6 +171,66 @@ describe('AlertasPage (HU-21, HU-22)', () => {
 
     expect(await screen.findByText(/cayó bajo el punto de reorden/i)).toBeInTheDocument();
     expect(mockExplicar).toHaveBeenCalledWith('p1');
+  });
+  it('actualiza las alertas bajo demanda con el botón "Actualizar alertas"', async () => {
+    mockAlertas.mockResolvedValue({ totalAlertas: 0, porCriticidad: [], alertas: [] });
+
+    renderAlertas();
+
+    const boton = await screen.findByRole('button', { name: /^actualizar alertas$/i });
+    await waitFor(() => expect(mockAlertas).toHaveBeenCalledTimes(1));
+    boton.click();
+
+    await waitFor(() => expect(mockAlertas).toHaveBeenCalledTimes(2));
+  });
+
+  it('recalcula ABC, EOQ/ROP y sistemas con "Recalcular todo" y resume el resultado', async () => {
+    mockAlertas.mockResolvedValue({ totalAlertas: 0, porCriticidad: [], alertas: [] });
+    mockTodo.mockResolvedValue({
+      jobId: 'job-9',
+      abc: { jobId: 'job-9', totalProductos: 20, valorConsumoTotal: 1461238.75, fechaCalculo: '2026-11-27T20:00:00.000Z' },
+      eoqRop: { jobId: 'job-9', productosProcesados: 20, productosConParametrosCuantitativos: 20, fechaCalculo: '2026-11-27T20:00:00.000Z' },
+      sistemas: { jobId: 'job-9', totalProductos: 20, productosQ: 11, productosP: 9, enFase3: 17, fechaCalculo: '2026-11-27T20:00:00.000Z' },
+      fechaCalculo: '2026-11-27T20:00:00.000Z',
+    });
+
+    renderAlertas();
+
+    const boton = await screen.findByRole('button', { name: /recalcular todo el motor/i });
+    boton.click();
+
+    await waitFor(() => expect(mockTodo).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText(/20 producto\(s\) clasificados/i)).toBeInTheDocument();
+    expect(screen.getByText(/9 en Sistema P/i)).toBeInTheDocument();
+  });
+
+  it('lista el pedido sugerido q = T − posición de los productos del Sistema P', async () => {
+    mockAlertas.mockResolvedValue({ totalAlertas: 0, porCriticidad: [], alertas: [] });
+    mockRevision.mockResolvedValue({
+      totalSugerencias: 1,
+      sugerencias: [
+        {
+          productoId: 'c1',
+          sku: 'C-1',
+          nombre: 'Sal 1 kg',
+          categoriaAbc: 'C',
+          faseArranque: 3,
+          cuantitativoHabilitado: true,
+          intervaloRevisionDias: 7,
+          nivelObjetivoT: 60,
+          stockActual: 30,
+          enTransito: 10,
+          posicionInventario: 40,
+          cantidadSugerida: 20,
+        },
+      ],
+    });
+
+    renderAlertas();
+
+    expect(await screen.findByText('Sal 1 kg')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /obtener sugerencias de revisión periódica/i })).toBeInTheDocument();
+    expect(screen.getByText('20')).toBeInTheDocument();
   });
 });
 

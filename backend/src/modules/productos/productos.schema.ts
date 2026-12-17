@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { fechaHoraSchema } from '../../shared/utils/fechaHora';
 
 export const CreateProductoSchema = z.object({
   nombre: z.string().min(2, 'El nombre debe tener al menos 2 caracteres').max(255),
@@ -14,6 +15,7 @@ export const CreateProductoSchema = z.object({
   stockMinimoManual: z.number().positive('El stock mínimo manual debe ser positivo').optional().nullable(),
   stockMaximoManual: z.number().positive('El stock máximo manual debe ser positivo').optional().nullable(),
   origenDato: z.enum(['manual', 'csv', 'ocr']).default('manual'),
+  fechaHora: fechaHoraSchema,
 });
 
 export const UpdateProductoSchema = z.object({

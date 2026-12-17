@@ -8,6 +8,8 @@ import {
   RegistrarAjusteDto,
   RegistrarDevolucionDto,
   RegistrarVentaPerdidaDto,
+  RegistrarVentaPerdidaBatchDto,
+  RegistrarIngresoBatchDto,
   FiltroTransaccionesDto,
   TransaccionItemResponse,
   EstadoPago,
@@ -28,6 +30,21 @@ export const transaccionesRepository = {
       .where(and(
         eq(transacciones.empresaId, empresaId),
         eq(transacciones.llaveIdempotencia, llaveIdempotencia)
+      ));
+  },
+
+  /** Busca varias llaves de idempotencia con una sola consulta (evita N consultas por nota). */
+  async findByIdempotenciaMany(
+    empresaId: string,
+    llaves: string[]
+  ): Promise<typeof transacciones.$inferSelect[]> {
+    if (llaves.length === 0) return [];
+    return db
+      .select()
+      .from(transacciones)
+      .where(and(
+        eq(transacciones.empresaId, empresaId),
+        inArray(transacciones.llaveIdempotencia, llaves)
       ));
   },
 
@@ -117,7 +134,8 @@ export const transaccionesRepository = {
       }
 
       const nuevoStock = Number((stockActualNum - data.cantidad).toFixed(2));
-      const fechaEvento = data.fechaEvento || clock.today();
+      const momento = data.fechaHora ? new Date(data.fechaHora) : clock.now();
+      const fechaEvento = data.fechaEvento || momento.toISOString().slice(0, 10);
       const precioVentaHistorico = data.precioVenta !== undefined ? data.precioVenta : Number(prod.precioVenta);
       const costoUnitarioHistorico = data.costoUnitario !== undefined ? data.costoUnitario : Number(prod.costoUnitario);
 
@@ -126,7 +144,7 @@ export const transaccionesRepository = {
         .update(productos)
         .set({
           stockActual: String(nuevoStock),
-          updatedAt: new Date(),
+          updatedAt: momento,
         })
         .where(eq(productos.id, prod.id));
 
@@ -144,7 +162,7 @@ export const transaccionesRepository = {
           estadoPago: data.estadoPago ?? 'contado',
           llaveIdempotencia: data.llaveIdempotencia ?? null,
           fechaEvento,
-          fechaRegistro: clock.now(),
+          fechaRegistro: momento,
         })
         .returning();
 
@@ -458,6 +476,135 @@ export const transaccionesRepository = {
    * NO descuenta stock: el cliente se fue sin llevarse mercadería. Solo registra el evento
    * (con el costo y precio histórico del momento) para poder estimar el margen perdido.
    */
+  /**
+   * Ventas perdidas de varios productos en una transacción (1 select + 1 insert).
+   * No descuenta stock. Los ítems repetidos del mismo producto se suman en una sola fila.
+   */
+  async registrarVentaPerdidaBatch(
+    empresaId: string,
+    data: RegistrarVentaPerdidaBatchDto
+  ): Promise<typeof transacciones.$inferSelect[]> {
+    const cantidades = new Map<string, number>();
+    for (const item of data.items) {
+      cantidades.set(item.productoId, (cantidades.get(item.productoId) ?? 0) + item.cantidad);
+    }
+    const productoIds = [...cantidades.keys()];
+
+    return db.transaction(async (tx) => {
+      const prods = await tx
+        .select()
+        .from(productos)
+        .where(and(
+          eq(productos.empresaId, empresaId),
+          inArray(productos.id, productoIds),
+          isNull(productos.deletedAt)
+        ));
+      const prodMap = new Map(prods.map((p) => [p.id, p]));
+      for (const id of productoIds) {
+        if (!prodMap.has(id)) {
+          throw new NotFoundError('PRODUCTO_NO_ENCONTRADO', `El producto con ID '${id}' no existe`);
+        }
+      }
+
+      const fechaEvento = data.fechaEvento || clock.today();
+      return tx
+        .insert(transacciones)
+        .values(
+          productoIds.map((id) => {
+            const prod = prodMap.get(id)!;
+            return {
+              empresaId,
+              productoId: prod.id,
+              tipo: 'venta_perdida',
+              cantidad: String(cantidades.get(id)),
+              costoUnitarioHistorico: String(Number(prod.costoUnitario)),
+              precioVentaHistorico: String(Number(prod.precioVenta)),
+              motivo: data.motivo ?? 'Quiebre de stock',
+              estadoPago: 'contado',
+              llaveIdempotencia: data.llaveIdempotencia ? llaveItemBatch(data.llaveIdempotencia, id) : null,
+              fechaEvento,
+              fechaRegistro: clock.now(),
+            };
+          })
+        )
+        .returning();
+    });
+  },
+
+  /**
+   * Ingresos de mercadería de varios productos en una transacción (1 select + 1 update + 1 insert).
+   * Los ítems repetidos del mismo producto se suman. Aplica la conversión de unidad de compra (CB-04).
+   */
+  async registrarIngresoBatch(
+    empresaId: string,
+    data: RegistrarIngresoBatchDto
+  ): Promise<{ transacciones: typeof transacciones.$inferSelect[]; nuevosStocks: Record<string, number> }> {
+    const productoIds = [...new Set(data.items.map((i) => i.productoId))];
+
+    return db.transaction(async (tx) => {
+      const prods = await tx
+        .select()
+        .from(productos)
+        .where(and(
+          eq(productos.empresaId, empresaId),
+          inArray(productos.id, productoIds),
+          isNull(productos.deletedAt)
+        ));
+      const prodMap = new Map(prods.map((p) => [p.id, p]));
+
+      const cantidades = new Map<string, number>();
+      for (const item of data.items) {
+        const prod = prodMap.get(item.productoId);
+        if (!prod) {
+          throw new NotFoundError('PRODUCTO_NO_ENCONTRADO', `El producto con ID '${item.productoId}' no existe`);
+        }
+        const factor = Number(prod.factorConversion || 1);
+        const efectiva = item.esUnidadCompra ? item.cantidad * factor : item.cantidad;
+        cantidades.set(prod.id, (cantidades.get(prod.id) ?? 0) + efectiva);
+      }
+
+      const nuevosStocks: Record<string, number> = {};
+      for (const [id, cantidad] of cantidades) {
+        nuevosStocks[id] = Number((Number(prodMap.get(id)!.stockActual) + cantidad).toFixed(2));
+      }
+
+      const valoresStock = sql.join(
+        productoIds.map((id) => sql`(${id}::uuid, ${String(nuevosStocks[id])}::numeric)`),
+        sql`, `
+      );
+      await tx.execute(sql`
+        UPDATE ${productos} AS p
+        SET stock_actual = v.stock,
+            updated_at = now()
+        FROM (VALUES ${valoresStock}) AS v(producto_id, stock)
+        WHERE p.id = v.producto_id
+          AND p.empresa_id = ${empresaId}::uuid
+      `);
+
+      const fechaEvento = data.fechaEvento || clock.today();
+      const creadas = await tx
+        .insert(transacciones)
+        .values(
+          productoIds.map((id) => ({
+            empresaId,
+            productoId: id,
+            tipo: 'ingreso',
+            cantidad: String(Number(cantidades.get(id)!.toFixed(2))),
+            costoUnitarioHistorico: String(Number(prodMap.get(id)!.costoUnitario)),
+            precioVentaHistorico: null,
+            motivo: data.motivo ?? null,
+            estadoPago: 'contado',
+            llaveIdempotencia: data.llaveIdempotencia ? llaveItemBatch(data.llaveIdempotencia, id) : null,
+            fechaEvento,
+            fechaRegistro: clock.now(),
+          }))
+        )
+        .returning();
+
+      return { transacciones: creadas, nuevosStocks };
+    });
+  },
+
   async registrarVentaPerdida(
     empresaId: string,
     data: RegistrarVentaPerdidaDto

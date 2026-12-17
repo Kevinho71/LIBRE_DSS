@@ -6,6 +6,7 @@ export interface CreateEmpresaRepoInput {
   nombre: string;
   nit?: string | null;
   plan: string;
+  createdAt?: Date;
 }
 
 export interface CreateUsuarioRepoInput {
@@ -13,6 +14,7 @@ export interface CreateUsuarioRepoInput {
   email: string;
   passwordHash: string;
   rol: string;
+  createdAt?: Date;
 }
 
 export const authRepository = {
@@ -54,6 +56,7 @@ export const authRepository = {
           nombre: empresaData.nombre,
           nit: empresaData.nit ?? null,
           plan: empresaData.plan,
+          ...(empresaData.createdAt ? { createdAt: empresaData.createdAt, updatedAt: empresaData.createdAt } : {}),
         })
         .returning();
 
@@ -65,6 +68,7 @@ export const authRepository = {
           email: userData.email,
           passwordHash: userData.passwordHash,
           rol: userData.rol,
+          ...(userData.createdAt ? { createdAt: userData.createdAt } : {}),
         })
         .returning();
 

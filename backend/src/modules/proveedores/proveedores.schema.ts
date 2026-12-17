@@ -14,6 +14,11 @@ export const AsociarProductoProveedorSchema = z.object({
   costoPedido: z.number().positive('El costo de pedido debe ser mayor a 0').default(50.00),
   loteMinimo: z.number().positive('El lote mínimo debe ser mayor a 0').default(1),
   esPrincipal: z.boolean().default(true),
+  leadTimeMaxDias: z.number().int('El lead time máximo debe ser un número entero').min(1).optional().nullable(),
+  intervaloPedidoDias: z.number().int('El intervalo de pedido debe ser un número entero').min(1).max(60).optional().nullable(),
+}).refine((d) => d.leadTimeMaxDias == null || d.leadTimeMaxDias >= d.leadTimeDias, {
+  message: 'El lead time máximo no puede ser menor que el lead time',
+  path: ['leadTimeMaxDias'],
 });
 
 export type CreateProveedorInput = z.input<typeof CreateProveedorSchema>;

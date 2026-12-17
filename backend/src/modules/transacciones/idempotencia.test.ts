@@ -46,7 +46,7 @@ describe('registrarVentaBatch: reintento con llave de idempotencia', () => {
 
   it('detecta el reintento por la llave derivada y no vuelve a descontar stock', async () => {
     const llave = crypto.randomUUID();
-    const buscar = vi.spyOn(transaccionesRepository, 'findByIdempotencia').mockResolvedValue([
+    const buscar = vi.spyOn(transaccionesRepository, 'findByIdempotenciaMany').mockResolvedValue([
       { id: 'trx-1', notaId, llaveIdempotencia: llaveItemBatch(llave, productoId) } as never,
     ]);
     const registrar = vi.spyOn(transaccionesRepository, 'registrarVentaBatch');
@@ -59,7 +59,7 @@ describe('registrarVentaBatch: reintento con llave de idempotencia', () => {
 
     expect(res.idempotente).toBe(true);
     expect(res.notaId).toBe(notaId);
-    expect(buscar).toHaveBeenCalledWith(empresaId, llaveItemBatch(llave, productoId));
+    expect(buscar).toHaveBeenCalledWith(empresaId, [llaveItemBatch(llave, productoId)]);
     expect(registrar).not.toHaveBeenCalled();
   });
 });

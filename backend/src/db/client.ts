@@ -17,6 +17,12 @@ const pool = new Pool({
   idleTimeoutMillis: 30000,
 });
 
+// Una conexión inactiva puede ser cerrada por el pooler de Neon (ECONNRESET). Sin este manejador,
+// el evento 'error' del pool no se captura y termina el proceso de Node.
+pool.on('error', (err) => {
+  console.error(JSON.stringify({ level: 'ERROR', message: 'Error en conexión inactiva del pool', error: err.message }));
+});
+
 export const db = drizzle(pool, { schema });
 
 /**

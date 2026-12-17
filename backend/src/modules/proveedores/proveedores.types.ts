@@ -23,5 +23,7 @@ export interface ProductoProveedorDto {
   costoPedido: number;
   loteMinimo: number;
   esPrincipal: boolean;
+  leadTimeMaxDias: number | null;
+  intervaloPedidoDias: number | null;
   proveedorNombre?: string;
 }

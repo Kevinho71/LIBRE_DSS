@@ -2,9 +2,9 @@ import crypto from 'crypto';
 import { dssRepository, FilaAsignacionSistema } from './dss.repository';
 import { clasificarAbc, round2, CategoriaAbc } from '../../engine/abcService';
 import { calcularEoq } from '../../engine/eoqService';
-import { calcularRop } from '../../engine/ropService';
+import { calcularRop, obtenerZFactor } from '../../engine/ropService';
 import { calcularPosicionInventario, evaluarReorden } from '../../engine/inventoryPosition';
-import { asignarPolitica, calcularSistemaP } from '../../engine/periodicService';
+import { asignarPolitica, calcularSistemaP, calcularSugerenciaPedido } from '../../engine/periodicService';
 import { evaluarFaseArranque, evaluarAlertaMinMax } from '../../engine/coldStartService';
 import { consolidarPedidoProveedor } from '../../engine/consolidacion';
 import { generarExplicacionBase } from '../../engine/explicador';
@@ -33,6 +33,9 @@ import {
   PanelAlertasMinMax,
   SugerenciaProveedor,
   ExplicacionAlerta,
+  ResultadoRecalculoCompleto,
+  PanelRevisionPeriodica,
+  SugerenciaRevisionPeriodica,
 } from './dss.types';
 
 const DIAS_ANIO = 365;
@@ -201,6 +204,9 @@ export const dssService = {
 
   async recalcularEoqRop(empresaId: string, jobId: string = crypto.randomUUID()): Promise<ResultadoRecalculoEoqRop> {
     const filas = await dssRepository.obtenerParametrosLogisticos(empresaId);
+    // Índice de dispersión estimado con las ventas reales de cada producto (si no hay historial
+    // suficiente, el motor usa su valor por defecto).
+    const dispersion = await dssRepository.obtenerIndicesDispersion(empresaId);
     // Tope de capital por pedido configurado por empresa (0 = sin tope).
     const topeCapitalConfig = await dssRepository.obtenerTopeCapitalPedido(empresaId);
     const topeCapitalPedido = topeCapitalConfig > 0 ? topeCapitalConfig : undefined;
@@ -227,6 +233,8 @@ export const dssService = {
             demandaPromedioDiaria: f.demandaPromedioDiaria,
             leadTimeDias: f.leadTimeDias,
             categoriaAbc: f.categoriaAbc!,
+            indiceDispersion: dispersion.get(f.productoId),
+            leadTimeMaxDias: f.leadTimeMaxDias,
           });
           return { productoId: f.productoId, eoq: eoq.eoqRecomendado, rop: rop.rop, ss: rop.ss };
         }
@@ -276,6 +284,14 @@ export const dssService = {
     return { totalAlertas: alertas.length, porCriticidad, alertas };
   },
 
+  /** Igual que `evaluarPosicionInventario`, pero para varios productos con una sola consulta. */
+  async evaluarPosicionesInventario(empresaId: string, productoIds: string[]): Promise<AlertaReabastecimiento[]> {
+    const ids = [...new Set(productoIds)];
+    if (ids.length === 0) return [];
+    const filas = await dssRepository.obtenerPosiciones(empresaId, ids);
+    return filas.map(toAlerta).filter((a): a is AlertaReabastecimiento => a !== null);
+  },
+
   async evaluarPosicionInventario(empresaId: string, productoId: string): Promise<AlertaReabastecimiento | null> {
     const filas = await dssRepository.obtenerPosiciones(empresaId, productoId);
     const fila = filas[0];
@@ -286,6 +302,7 @@ export const dssService = {
 
   async recalcularSistemas(empresaId: string, jobId: string = crypto.randomUUID()): Promise<ResultadoAsignacionSistemas> {
     const filas = await dssRepository.obtenerFilasSistema(empresaId);
+    const dispersion = await dssRepository.obtenerIndicesDispersion(empresaId);
 
     const asignaciones: FilaAsignacionSistema[] = [];
     let productosQ = 0;
@@ -295,7 +312,8 @@ export const dssService = {
     for (const f of filas) {
       if (f.categoriaAbc == null) continue;
 
-      const politica = asignarPolitica(f.categoriaAbc);
+      // Un proveedor con día fijo de pedido (ruta/preventa) impone revisión periódica.
+      const politica = asignarPolitica(f.categoriaAbc, f.intervaloPedidoDias);
       const { fase } = evaluarFaseArranque({ diasHistorial: f.diasHistorial, diasConVenta: f.diasConVenta });
 
       if (politica === 'P') {
@@ -304,6 +322,11 @@ export const dssService = {
           demandaPromedioDiaria: f.demandaPromedioDiaria ?? 0,
           leadTimeDias: f.leadTimeDias,
           eoq: f.eoqCalculado ?? 0,
+          indiceDispersion: dispersion.get(f.productoId),
+          leadTimeMaxDias: f.leadTimeMaxDias,
+          intervaloRevisionDias: f.intervaloPedidoDias,
+          // Con calendario del proveedor, el nivel de servicio es el de la clase ABC del producto.
+          z: f.intervaloPedidoDias != null ? obtenerZFactor(f.categoriaAbc) : undefined,
         });
 
         asignaciones.push({
@@ -352,13 +375,78 @@ export const dssService = {
     };
   },
 
+  /**
+   * Ejecuta en orden ABC → EOQ/ROP → sistemas P/Q con un mismo `jobId`. Es la misma secuencia
+   * del trabajo nocturno; cada paso depende del anterior (la clase fija z y la política, y el
+   * EOQ/ROP alimenta las alertas), por lo que correrlos sueltos puede dejar datos desfasados.
+   */
+  async recalcularTodo(empresaId: string): Promise<ResultadoRecalculoCompleto> {
+    const jobId = crypto.randomUUID();
+    const abc = await dssService.recalcularAbc(empresaId, jobId);
+    const eoqRop = await dssService.recalcularEoqRop(empresaId, jobId);
+    const sistemas = await dssService.recalcularSistemas(empresaId, jobId);
+    return { jobId, abc, eoqRop, sistemas, fechaCalculo: clock.now().toISOString() };
+  },
+
+  /**
+   * Pedido sugerido para los productos del Sistema P (clase C o proveedor con día fijo):
+   * q = T − posición de inventario (stock + en tránsito). Aplica si hoy es día de revisión;
+   * el sistema no conoce el calendario concreto del proveedor, solo su intervalo R.
+   */
+  async obtenerRevisionPeriodica(empresaId: string): Promise<PanelRevisionPeriodica> {
+    const [filas, posiciones] = await Promise.all([
+      dssRepository.obtenerFilasSistema(empresaId),
+      dssRepository.obtenerPosiciones(empresaId),
+    ]);
+    const enTransito = new Map(posiciones.map((p) => [p.productoId, p.enTransito]));
+    const peso: Record<CategoriaAbc, number> = { A: 0, B: 1, C: 2 };
+
+    const sugerencias: SugerenciaRevisionPeriodica[] = [];
+    for (const f of filas) {
+      if (f.categoriaAbc == null || f.nivelObjetivoT == null) continue;
+      if (asignarPolitica(f.categoriaAbc, f.intervaloPedidoDias) !== 'P') continue;
+
+      const transito = enTransito.get(f.productoId) ?? 0;
+      const posicion = calcularPosicionInventario({ stockActual: f.stockActual, enTransito: transito });
+      const cantidad = calcularSugerenciaPedido(f.nivelObjetivoT, posicion);
+      if (cantidad <= 0) continue;
+
+      const { fase, cuantitativoHabilitado } = evaluarFaseArranque({
+        diasHistorial: f.diasHistorial,
+        diasConVenta: f.diasConVenta,
+      });
+      sugerencias.push({
+        productoId: f.productoId,
+        sku: f.sku,
+        nombre: f.nombre,
+        categoriaAbc: f.categoriaAbc,
+        faseArranque: fase,
+        cuantitativoHabilitado,
+        intervaloRevisionDias: f.intervaloRevisionDias,
+        nivelObjetivoT: round2(f.nivelObjetivoT),
+        stockActual: round2(f.stockActual),
+        enTransito: round2(transito),
+        posicionInventario: round2(posicion),
+        cantidadSugerida: round2(cantidad),
+      });
+    }
+
+    sugerencias.sort(
+      (a, b) => peso[a.categoriaAbc] - peso[b.categoriaAbc] || b.cantidadSugerida - a.cantidadSugerida
+    );
+    return { totalSugerencias: sugerencias.length, sugerencias };
+  },
+
   async obtenerSistemas(empresaId: string): Promise<ListadoSistemas> {
     const filas = await dssRepository.obtenerFilasSistema(empresaId);
 
     const items = filas
       .filter((f) => f.categoriaAbc !== null)
       .map((f) => {
-        const { cuantitativoHabilitado } = evaluarFaseArranque({
+        // Política y fase se derivan de la clase, el calendario del proveedor y el historial
+        // actuales: la fila guardada solo vale desde el último recálculo (por defecto Q y fase 1),
+        // y mostrarla tal cual dejaba listados desfasados si no se recalculaban los sistemas.
+        const { fase, cuantitativoHabilitado } = evaluarFaseArranque({
           diasHistorial: f.diasHistorial,
           diasConVenta: f.diasConVenta,
         });
@@ -368,8 +456,8 @@ export const dssService = {
           sku: f.sku,
           nombre: f.nombre,
           categoriaAbc: f.categoriaAbc as CategoriaAbc,
-          politica: f.politica,
-          faseArranque: f.faseArranque,
+          politica: asignarPolitica(f.categoriaAbc as CategoriaAbc, f.intervaloPedidoDias),
+          faseArranque: fase,
           cuantitativoHabilitado,
           diasHistorial: f.diasHistorial,
           diasConVenta: f.diasConVenta,

@@ -63,7 +63,9 @@ export const productoProveedores = pgTable('producto_proveedor', {
   proveedorId: uuid('proveedor_id').references(() => proveedores.id, { onDelete: 'cascade' }).notNull(),
   codigoProveedor: varchar('codigo_proveedor', { length: 100 }),
   costoCompra: numeric('costo_compra', { precision: 12, scale: 2 }),
-  leadTimeDias: integer('lead_time_dias').default(3).notNull(), // L
+  leadTimeDias: integer('lead_time_dias').default(3).notNull(), // L (lo mínimo que tarda)
+  leadTimeMaxDias: integer('lead_time_max_dias'), // lo máximo que suele tardar (variabilidad del lead time)
+  intervaloPedidoDias: integer('intervalo_pedido_dias'), // el proveedor toma pedidos cada R días (ruta/preventa)
   costoPedido: numeric('costo_pedido', { precision: 12, scale: 2 }).default('50.00').notNull(),
   loteMinimo: numeric('lote_minimo', { precision: 12, scale: 2 }).default('1').notNull(),
   esPrincipal: boolean('es_principal').default(true).notNull(),
