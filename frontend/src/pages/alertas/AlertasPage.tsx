@@ -209,32 +209,32 @@ export const AlertasPage: React.FC = () => {
                   <TableBody>
                     {alertas.map((alerta) => (
                       <TableRow key={alerta.productoId}>
-                        <TableCell>
+                        <TableCell label="Clase">
                           <ClaseAbcBadge categoria={alerta.categoriaAbc} />
                         </TableCell>
-                        <TableCell>
+                        <TableCell primary>
                           <div className="font-medium text-foreground">{alerta.nombre}</div>
                           {alerta.sku && <div className="text-xs text-muted-foreground">SKU {alerta.sku}</div>}
                         </TableCell>
-                        <TableCell>
+                        <TableCell label="Estado">
                           <ReabastecimientoBadge
                             posicionInventario={alerta.posicionInventario}
                             ropCalculado={alerta.ropCalculado}
                           />
                         </TableCell>
-                        <TableCell className="text-right text-xs">{formatearCantidad(alerta.posicionInventario)}</TableCell>
-                        <TableCell className="text-right text-xs">
+                        <TableCell label="Posición" className="text-right text-xs">{formatearCantidad(alerta.posicionInventario)}</TableCell>
+                        <TableCell secondary label="En tránsito" className="text-right text-xs">
                           <span className="inline-flex items-center gap-1 text-muted-foreground">
                             <Truck className="h-3 w-3" />
                             {formatearCantidad(alerta.enTransito)}
                           </span>
                         </TableCell>
-                        <TableCell className="text-right text-xs">{formatearCantidad(alerta.ropCalculado)}</TableCell>
-                        <TableCell className="text-right text-xs">{formatearCantidad(alerta.stockSeguridad)}</TableCell>
-                        <TableCell className="text-right text-xs font-semibold text-destructive">
+                        <TableCell secondary label="ROP" className="text-right text-xs">{formatearCantidad(alerta.ropCalculado)}</TableCell>
+                        <TableCell secondary label="Stock seg." className="text-right text-xs">{formatearCantidad(alerta.stockSeguridad)}</TableCell>
+                        <TableCell secondary label="Déficit" className="text-right text-xs font-semibold text-destructive">
                           {formatearCantidad(alerta.deficit)}
                         </TableCell>
-                        <TableCell className="text-right text-sm font-bold text-foreground">
+                        <TableCell label="Sugerido (EOQ)" className="text-right text-sm font-bold text-foreground">
                           {formatearCantidad(alerta.eoqSugerido)}
                         </TableCell>
                         <TableCell className="text-right">

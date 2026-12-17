@@ -90,10 +90,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       try {
-        const userSummary = await client.get<UserSummaryDto>('/auth/me');
-        setUsuario(userSummary);
+        // /auth/me responde { usuario, empresa }
+        const me = await client.get<{ usuario: UserSummaryDto; empresa: EmpresaSummaryDto }>('/auth/me');
+        setUsuario(me.usuario);
+        setEmpresa(me.empresa);
         if (typeof window !== 'undefined') {
-          localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userSummary));
+          localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(me.usuario));
+          localStorage.setItem(STORAGE_KEYS.EMPRESA, JSON.stringify(me.empresa));
         }
       } catch (err: any) {
         // Si el token es inválido o expiró, cerrar sesión

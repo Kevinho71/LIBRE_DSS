@@ -52,6 +52,10 @@ p,li{font-size:19px;line-height:1.4}
 .dvtx{position:absolute;left:470px;right:80px;top:230px}.dvtx h1{font-size:54px;line-height:1.1}
 .soa td{font-size:12.5px;padding:5px 8px;line-height:1.25}.soa th{font-size:11px;padding:6px 8px}
 .soa td.cs{background:#d9eee2}.soa td.cn{background:#f6dcd6}.soa td.cp{background:#fbf0c4}.soa tr.prop td{font-weight:700;border-top:3px solid var(--ink)}
+.oe{position:absolute;right:30px;top:24px;font:700 13px var(--mono);letter-spacing:1px;background:var(--y);border:1.5px solid var(--ink);border-radius:20px;padding:5px 14px;box-shadow:3px 3px 0 var(--ink)}
+.oc h3{font-size:14px}.oc p{font-size:18px}.oc .big{float:left;margin:-4px 14px 0 0}
+.fx{font:italic 700 25px var(--serif);margin:6px 0 4px}
+td.n{text-align:right;font-family:var(--mono)}
 /* reveal */
 .rv{opacity:0}
 .on .rv{animation:rv .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*.13s + .15s)}
@@ -140,7 +144,7 @@ input[type=range]{width:100%;accent-color:var(--g)}
     <div class="card rv" style="--i:5;padding:8px 14px;display:flex;gap:14px;align-items:center"><div class="big s" style="font-size:34px;min-width:36px">6</div><p style="font-size:17px">Prueba de usabilidad</p></div>
     <div class="card rv" style="--i:6;padding:8px 14px;display:flex;gap:14px;align-items:center"><div class="big s" style="font-size:34px;min-width:36px">7</div><p style="font-size:17px">Validación retrospectiva con tres negocios</p></div>
     <div class="card rv" style="--i:7;padding:8px 14px;display:flex;gap:14px;align-items:center"><div class="big s" style="font-size:34px;min-width:36px">8</div><p style="font-size:17px">Sostenibilidad económica</p></div>
-    <div class="card rv" style="--i:8;padding:8px 14px;display:flex;gap:14px;align-items:center"><div class="big s" style="font-size:34px;min-width:36px">9</div><p style="font-size:17px">Cumplimiento, límites y conclusiones</p></div>
+    <div class="card rv" style="--i:8;padding:8px 14px;display:flex;gap:14px;align-items:center"><div class="big s" style="font-size:34px;min-width:36px">9</div><p style="font-size:17px">Resultados por objetivo y conclusiones</p></div>
   </div>
 </section>
 
@@ -263,20 +267,33 @@ input[type=range]{width:100%;accent-color:var(--g)}
   </div>
 </section>
 
-<!-- 5 OBJETIVOS -->
-<section class="slide" data-sec="2 · Objetivos" data-src="Documento de grado, cap. Análisis del problema, Objetivos del proyecto (general y específicos).">
-  <p class="k">Objetivos</p>
-  <h2>Un objetivo general, <em>siete específicos</em></h2>
-  <div class="card g rv" style="--i:0;margin:12px 0 18px"><p style="font-size:19px"><b>General.</b> Una plataforma web gratuita en su nivel básico, usable desde el celular, que convierta el registro de una MyPE comercial boliviana en recomendaciones de <b>qué priorizar, cuánto pedir y cuándo pedir</b>, sin exigir formación matemática.</p></div>
-  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
-    <div class="card rv" style="--i:1;padding:10px 12px"><div class="big s">1</div><p style="font-size:15px">Ingesta transaccional con validación humana</p></div>
-    <div class="card rv" style="--i:2;padding:10px 12px"><div class="big s">2</div><p style="font-size:15px">Motor ABC · EOQ · ROP · P/Q</p></div>
-    <div class="card rv" style="--i:3;padding:10px 12px"><div class="big s">3</div><p style="font-size:15px">Interfaz PWA desde el celular</p></div>
-    <div class="card rv" style="--i:4;padding:10px 12px"><div class="big s">4</div><p style="font-size:15px">Arquitectura multiempresa aislada</p></div>
-    <div class="card rv" style="--i:5;padding:10px 12px"><div class="big s">5</div><p style="font-size:15px">Despliegue ágil serverless</p></div>
-    <div class="card rv" style="--i:6;padding:10px 12px"><div class="big s">6</div><p style="font-size:15px">Usabilidad: SUS, éxito y tiempo</p></div>
-    <div class="card rv" style="--i:7;padding:10px 12px"><div class="big s">7</div><p style="font-size:15px">Empírico vs. motor: análisis retrospectivo</p></div>
-    <div class="card y rv" style="--i:8;padding:10px 12px"><p style="font-size:15px;margin-top:8px"><b>Su cumplimiento se marca objetivo por objetivo en la sección 9.</b></p></div>
+<!-- 5 OBJETIVO GENERAL -->
+<section class="slide" data-sec="2 · Objetivos" data-src="Documento de grado, cap. Análisis del problema, Objetivo general.">
+  <p class="k">Objetivo general</p>
+  <h2>Qué se propuso <em>construir</em></h2>
+  <div class="card g rv" style="--i:0;margin-top:50px;padding:42px 50px"><p style="font:700 31px/1.45 var(--serif)">Construir una plataforma web de soporte a decisiones, gratuita en su nivel básico y utilizable desde el celular, que convierta el registro transaccional de una micro o pequeña empresa comercial boliviana en recomendaciones de reabastecimiento (prioridad, cantidad y momento de cada pedido) mediante la Clasificación ABC, el EOQ y el ROP, sin exigirle formación matemática.</p></div>
+</section>
+
+<!-- 5b OBJETIVOS ESPECIFICOS 1-4 -->
+<section class="slide" data-sec="2 · Objetivos" data-src="Documento de grado, cap. Análisis del problema, Objetivos específicos.">
+  <p class="k">Objetivos específicos · 1 a 4</p>
+  <h2>El sistema que había que <em>construir</em></h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:22px">
+    <div class="card rv oc" style="--i:0"><div class="big s">1</div><h3>Ingesta de datos</h3><p>Desarrollar un módulo transaccional (ingesta de datos) para el registro de entradas, salidas y ventas diarias, que constituya el historial de demanda necesario para los cálculos.</p></div>
+    <div class="card rv oc" style="--i:1"><div class="big s">2</div><h3>Motor algorítmico</h3><p>Implementar el motor algorítmico que ejecute la Clasificación ABC, el Punto de Reorden (ROP), la Cantidad Económica de Pedido (EOQ) y los sistemas de revisión (P/Q).</p></div>
+    <div class="card rv oc" style="--i:2"><div class="big s">3</div><h3>Interfaz PWA</h3><p>Diseñar una interfaz de usuario (Progressive Web App, PWA) accesible desde el celular, que presente los resultados algorítmicos como alertas visuales y recomendaciones comprensibles para un usuario sin formación matemática.</p></div>
+    <div class="card rv oc" style="--i:3"><div class="big s">4</div><h3>Arquitectura multiempresa</h3><p>Diseñar una arquitectura de software modular y escalable, multiempresa (multi-tenant), con aislamiento de datos por negocio y alojamiento como servicio web único.</p></div>
+  </div>
+</section>
+
+<!-- 5c OBJETIVOS ESPECIFICOS 5-7 -->
+<section class="slide" data-sec="2 · Objetivos" data-src="Documento de grado, cap. Análisis del problema, Objetivos específicos.">
+  <p class="k">Objetivos específicos · 5 a 7</p>
+  <h2>Cómo había que <em>entregarlo y evaluarlo</em></h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:30px">
+    <div class="card rv oc" style="--i:0"><div class="big s">5</div><h3>Despliegue ágil</h3><p>Implementar prácticas de despliegue ágil (DevOps) sobre una infraestructura en la nube de costo tendiente a cero (arquitectura serverless).</p></div>
+    <div class="card rv oc" style="--i:1"><div class="big s">6</div><h3>Usabilidad</h3><p>Evaluar la usabilidad del sistema con usuarios de MyPEs comerciales, mediante el cuestionario SUS (System Usability Scale), la tasa de éxito y el tiempo por tarea en las tareas centrales.</p></div>
+    <div class="card rv oc" style="--i:2"><div class="big s">7</div><h3>Empírico vs. motor</h3><p>Estimar la diferencia entre la decisión empírica de reabastecimiento y la política del motor, mediante simulación Monte Carlo con análisis de sensibilidad y mediante un análisis retrospectivo contrafactual sobre la operación de los tres negocios estudiados.</p></div>
   </div>
 </section>
 
@@ -292,79 +309,17 @@ input[type=range]{width:100%;accent-color:var(--g)}
   </div>
 </section>
 
-<!-- 6 ABC -->
-<section data-init="abc" class="slide" data-sec="Fundamentos · ABC" data-src="Fórmula V = D × C y umbrales 80/95 %: Documento de grado, Marco teórico (ABC) y diseño del motor (abcService.ts). Porcentajes A/B/C del gráfico: catálogo de ejemplo de 15 productos del documento (datos ilustrativos). Tabla de 2 meses: datos inventados para explicar la regla (P1 a P6).">
-  <p class="k">Modelo 1 · ¿Qué priorizo?</p>
-  <h2>Clasificación <em>ABC</em>: pocos productos, casi todo el dinero</h2>
-  <div class="row" style="margin-top:8px">
-    <div style="flex:none;width:330px">
-      <div class="formula rv" style="--i:0"><small>VALOR DE CONSUMO ANUAL</small>V = D × C</div>
-      <p class="rv" style="--i:1;font-size:16px;margin-top:10px"><b>D</b> demanda anual · <b>C</b> costo unitario. Se ordenan de mayor a menor y se acumula:</p>
-      <p class="rv" style="--i:2;margin-top:8px"><span class="chip g">A hasta 80 %</span> <span class="chip y">B hasta 95 %</span> <span class="chip">C el resto</span></p>
-      <p class="rv" style="--i:3;margin-top:10px;font:700 12px var(--mono);letter-spacing:1px">EJEMPLO ILUSTRATIVO · 2 MESES DE VENTAS</p>
-      <table class="soa rv" style="--i:4;margin-top:4px">
-        <tr><th>Prod.</th><th>Unid. × Bs</th><th>V</th><th>% acum.</th><th>Clase</th></tr>
-        <tr><td><b>P1</b></td><td>600 × 5</td><td>3.000</td><td>33,3</td><td class="cs"><b>A</b></td></tr>
-        <tr><td><b>P2</b></td><td>90 × 30</td><td>2.700</td><td>63,3</td><td class="cs"><b>A</b></td></tr>
-        <tr><td><b>P3</b></td><td>40 × 40</td><td>1.600</td><td>81,1</td><td class="cs"><b>A</b></td></tr>
-        <tr><td><b>P4</b></td><td>200 × 5</td><td>1.000</td><td>92,2</td><td class="cp"><b>B</b></td></tr>
-        <tr><td><b>P5</b></td><td>50 × 10</td><td>500</td><td>97,8</td><td class="cp"><b>B</b></td></tr>
-        <tr><td><b>P6</b></td><td>20 × 10</td><td>200</td><td>100</td><td class="cn"><b>C</b></td></tr>
-      </table>
-      <p class="note" style="margin-top:5px;font-size:12px">P3 pasa del 80 %, pero antes de sumarlo iba en 63,3 %: se queda en A. Con 60 o con 365 días los porcentajes son iguales.</p>
-    </div>
-    <div class="f1"><svg id="pareto" viewBox="0 0 760 420" width="100%"></svg>
-    <p class="note">Catálogo de ejemplo (15 productos de ferretería): A = 77,64 % · B = 15,49 % · C = 6,87 % del valor.</p></div>
+<!-- 6 FUNDAMENTOS -->
+<section class="slide" data-sec="Fundamentos" data-src="Harris (1913); Silver et al. (1998). Documento de grado, Marco teórico (ABC, EOQ, ROP, sistemas P y Q).">
+  <p class="k">Los modelos que usa el motor</p>
+  <h2>Cuatro modelos, <em>cuatro decisiones</em></h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px">
+    <div class="card g rv" style="--i:0"><h3>ABC · ¿qué priorizo?</h3><p class="fx">V = D × C</p><p class="lbl">A hasta 80 % del valor, B hasta 95 %, C el resto</p></div>
+    <div class="card y rv" style="--i:1"><h3>EOQ · ¿cuánto pido?</h3><p class="fx">EOQ = √(2·D·S / H)</p><p class="lbl">el lote que equilibra el costo de pedir y el de guardar</p></div>
+    <div class="card r rv" style="--i:2"><h3>ROP · ¿cuándo pido?</h3><p class="fx">ROP = d·L + SS &nbsp;·&nbsp; SS = Z·σ<sub>d</sub>·√L</p><p class="lbl">pedir antes de quedarse sin stock</p></div>
+    <div class="card rv" style="--i:3"><h3>Sistemas P/Q · ¿cómo reviso?</h3><p class="fx">T = d(R+L) + SS</p><p class="lbl">Q: se pide al llegar al ROP. P: se repone cada R días</p></div>
   </div>
-</section>
-
-<!-- 7 EOQ -->
-<section data-init="eoq" class="slide" data-sec="Fundamentos · EOQ" data-src="Harris (1913). Fórmula EOQ y H = i × C: Documento de grado, Marco teórico. Parámetros del fierro 1/2″ (PROD-001): catálogo de ejemplo del documento (datos ilustrativos). Tasa i por defecto de 20 %: Ingeniería del Proyecto.">
-  <p class="k">Modelo 2 · ¿Cuánto pido?</p>
-  <h2>EOQ: el lote donde <em>pedir y guardar</em> cuestan lo mismo</h2>
-  <div class="row" style="margin-top:6px">
-    <div style="flex:none;width:340px">
-      <div class="formula rv" style="--i:0"><small>CANTIDAD ECONÓMICA</small>EOQ = √(2·D·S / H)</div>
-      <p class="rv" style="--i:1;font-size:15px;margin-top:8px"><b>D</b> demanda anual · <b>S</b> costo de emitir un pedido · <b>H = i·C</b> costo anual de mantener una unidad.</p>
-      <div class="card g rv" style="--i:2;margin-top:12px;padding:10px 14px">
-        <h3>Ejemplo: fierro 1/2"</h3>
-        <p style="font-size:15px;line-height:1.5">D = 6.000 · S = Bs 150<br>C = Bs 65 · H = Bs 13<br><b>EOQ = 372 unidades</b></p>
-      </div>
-      <p class="rv" style="--i:3;margin-top:12px;font:700 13px var(--mono)">Mueve el lote ▼</p>
-      <input class="rv" style="--i:3" type="range" id="qSlider" min="60" max="900" value="372">
-    </div>
-    <div class="f1"><svg id="eoqSvg" viewBox="0 0 700 380" width="100%"></svg>
-      <div id="eoqOut" style="display:flex;gap:14px;margin-top:2px"></div></div>
-  </div>
-</section>
-
-<!-- 8 ROP -->
-<section data-init="rop" class="slide" data-sec="Fundamentos · ROP" data-src="Silver et al. (1998). Z = 2,33 / 1,65 / 1,28: Documento de grado, catálogo de ejemplo (niveles de servicio por clase). Ilustración: d = 6.000/365 = 16,4 y L = 3 días de PROD-001; la σ de la demanda del dibujo es ilustrativa.">
-  <p class="k">Modelo 3 · ¿Cuándo pido?</p>
-  <h2>ROP: pedir <em>antes</em> de quedarse sin nada</h2>
-  <div class="row" style="margin-top:4px">
-    <div style="flex:none;width:350px">
-      <div class="formula rv" style="--i:0;font-size:30px"><small>PUNTO DE REORDEN</small>ROP = d·L + SS</div>
-      <div class="formula rv" style="--i:1;font-size:26px;margin-top:10px;background:var(--g)"><small style="color:#fff">STOCK DE SEGURIDAD</small>SS = Z · σ<sub>d</sub> · √L</div>
-      <p class="rv" style="--i:2;font-size:15px;margin-top:10px"><b>d</b> demanda diaria · <b>L</b> plazo del proveedor · <b>σ<sub>d</sub> = √(ID·d)</b> variabilidad (ID = índice de dispersión, 1,6 por defecto) · <b>Z</b> nivel de servicio:</p>
-      <p class="rv" style="--i:3"><span class="chip r">A · Z=2,33 (99 %)</span><span class="chip y">B · Z=1,65 (95 %)</span><span class="chip">C · Z=1,28 (90 %)</span></p>
-    </div>
-    <div class="f1"><svg id="ropSvg" viewBox="0 0 720 400" width="100%"></svg>
-      <p class="note">Ejemplo con fierro 1/2": d ≈ 16,4/día, L = 3 días, lote 372; la σ<sub>d</sub> del dibujo es ilustrativa.</p></div>
-  </div>
-</section>
-
-<!-- 9 P y Q -->
-<section data-init="pq" class="slide" data-sec="Fundamentos · P/Q" data-src="Silver et al. (1998), sistemas de revisión P y Q. Calendario del proveedor y ROP continuo: Documento de grado, Ingeniería del Proyecto, Desafíos de ingeniería.">
-  <p class="k">Sistemas de revisión</p>
-  <h2>Q si puedes pedir cualquier día, <em>P</em> si el proveedor solo viene un día</h2>
-  <div class="row" style="margin-top:6px">
-    <div class="f1"><div class="card g rv" style="--i:0;padding:8px 12px"><h3>Sistema Q · revisión continua</h3><p style="font-size:15px">Al caer al ROP, pide el EOQ. Clases A y B.</p></div>
-      <svg id="qSvg" viewBox="0 0 500 220" width="100%"></svg></div>
-    <div class="f1"><div class="card y rv" style="--i:1;padding:8px 12px"><h3>Sistema P · revisión periódica</h3><p style="font-size:15px">Cada R días repone hasta <b>T = d(R+L)+SS</b>. Clase C y proveedores con preventista.</p></div>
-      <svg id="pSvg" viewBox="0 0 500 220" width="100%"></svg></div>
-  </div>
-  <div class="card r rv" style="--i:3;margin-top:8px;padding:8px 16px"><p style="font-size:16px"><b>Lo que el campo enseñó:</b> con un ROP continuo, la alerta llegaba entre dos visitas del preventista y el producto se agotaba antes de la siguiente. Se agregó el <b>calendario de pedido</b> al motor.</p></div>
+  <p class="rv" style="--i:4;margin-top:24px;text-align:center;font-size:19px">El comerciante no ve las fórmulas: ve <b>qué pedir, cuánto y cuándo</b>.</p>
 </section>
 
 <!-- SECCION 4 -->
@@ -380,7 +335,7 @@ input[type=range]{width:100%;accent-color:var(--g)}
 </section>
 
 <!-- 12 ARQUITECTURA -->
-<section class="slide" data-sec="4 · Arquitectura" data-src="Documento de grado, Marco tecnológico y Ejecución real del despliegue (lanzamiento en Railway el 5-nov-2026); figura de arquitectura objetivo.">
+<section class="slide" data-sec="4 · Arquitectura" data-oe="4 y 5" data-src="Documento de grado, Marco tecnológico y Ejecución real del despliegue (lanzamiento en Railway el 5-nov-2026); figura de arquitectura objetivo.">
   <p class="k">Planteada vs. construida</p>
   <h2>Arquitectura: <em>objetivo</em> en AWS, <em>producción</em> en Railway</h2>
   <svg viewBox="0 0 1100 330" width="100%" style="margin-top:6px">
@@ -406,14 +361,14 @@ input[type=range]{width:100%;accent-color:var(--g)}
 </section>
 
 <!-- 10 COMO SE USARON -->
-<section class="slide" data-sec="Fundamentos · En el sistema" data-src="Documento de grado, Ingeniería del Proyecto: diseño del motor (ventana de 90 días, tope de Bs 15.000, tasa de 20 %), arranque en frío (60 días con 20 con venta) y política de IA de bajo costo.">
+<section data-oe="1 y 2" class="slide" data-sec="Fundamentos · En el sistema" data-src="Documento de grado, Ingeniería del Proyecto: diseño del motor (ventana de 90 días, tope de Bs 15.000, tasa de 20 %), arranque en frío (60 días con 20 con venta) y política de IA de bajo costo.">
   <p class="k">De la fórmula a la alerta</p>
   <h2>Cómo funcionan en <em>el sistema</em></h2>
   <div class="flow" style="margin-top:18px">
     <div class="node rv" style="--i:0"><b>1 Captura</b>venta manual, foto del cuaderno o CSV</div><div class="arr rv" style="--i:0">→</div>
     <div class="node y rv" style="--i:1"><b>2 Validación</b>una persona confirma lo extraído (HITL)</div><div class="arr rv" style="--i:1">→</div>
     <div class="node rv" style="--i:2"><b>3 Historial</b>transacciones con llave de idempotencia</div><div class="arr rv" style="--i:2">→</div>
-    <div class="node g rv" style="--i:3"><b>4 Cada noche</b>estima d (ventana de 90 días) y σ<sub>d</sub> = √(ID·d)</div>
+    <div class="node g rv" style="--i:3"><b>4 Cada noche</b>estima la demanda diaria y su variación (90 días)</div>
   </div>
   <div class="flow" style="margin-top:14px">
     <div class="node g rv" style="--i:4"><b>5 ABC</b>umbrales 80 / 95 %</div><div class="arr rv" style="--i:4">→</div>
@@ -428,7 +383,7 @@ input[type=range]{width:100%;accent-color:var(--g)}
 </section>
 
 <!-- 13 CAPTURAS -->
-<section class="slide" data-sec="Evidencia · Sistema" data-src="Anexos 2 y 3 del documento (capturas de la PWA y despliegue). Producción: libredss-production.up.railway.app.">
+<section class="slide" data-sec="Evidencia · Sistema" data-oe="1 y 3" data-src="Anexos 2 y 3 del documento (capturas de la PWA y despliegue). Producción: libredss-production.up.railway.app.">
   <p class="k">El sistema funcionando</p>
   <h2>Panel de alertas, ingesta por foto y <em>producción</em></h2>
   <div class="row" style="height:430px;margin-top:10px">
@@ -437,32 +392,6 @@ input[type=range]{width:100%;accent-color:var(--g)}
     <div class="imgbox rv" style="--i:2"><img class="fig" src="docs/img/proyecto_en_vivo.png" alt="" onerror="this.outerHTML='<p class=note>docs/img/proyecto_en_vivo.png</p>'"></div>
   </div>
   <p class="note">Más capturas en los Anexos 2 y 3 · libredss-production.up.railway.app</p>
-</section>
-
-<!-- 14 VERIFICACION -->
-<section data-init="test" class="slide" data-sec="6 · Verificación" data-src="Salida de npm test del 27-nov-2026: docs/evidencia/npm_test_backend_2026-11-27.txt (230 casos) y npm_test_frontend_2026-11-27.txt (106 casos). Documento de grado, Ingeniería del Proyecto, Resultados de las pruebas.">
-  <p class="k">Pruebas automatizadas · 27-nov-2026</p>
-  <h2><em>336</em> casos, cero fallos</h2>
-  <div class="row" style="margin-top:12px">
-    <div class="f1">
-      <div class="big rv" style="--i:0;font-size:96px"><span data-count="336">0</span></div>
-      <div class="hbars" id="testBars" style="margin-top:18px"></div>
-      <p class="note">34 archivos de backend · 28 de frontend. Salida completa en docs/evidencia/.</p>
-    </div>
-    <div class="f1">
-      <svg viewBox="0 0 420 300" width="100%">
-        <polygon class="fade" style="--d:.4s" points="40,270 380,270 320,190 100,190" fill="#0f6b46"/>
-        <polygon class="fade" style="--d:.8s" points="100,190 320,190 270,110 150,110" fill="#f4b400"/>
-        <polygon class="fade" style="--d:1.2s" points="150,110 270,110 210,30" fill="#10211a"/>
-        <text x="210" y="238" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">UNITARIAS</text>
-        <text x="210" y="154" text-anchor="middle" fill="#10211a" font-size="13" font-weight="700">INTEGRACIÓN (con la BD)</text>
-        <text x="210" y="92" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">ACEPTACIÓN</text>
-      </svg>
-    </div>
-  </div>
-  <div class="row" style="margin-top:6px">
-    <span class="chip g">Motor = oráculo ±0,01 en 100 %</span><span class="chip g">RLS: ninguna empresa ve a otra</span><span class="chip g">CI: tipos · pruebas · seguridad · build</span>
-  </div>
 </section>
 
 <!-- SECCION 5 -->
@@ -503,7 +432,7 @@ input[type=range]{width:100%;accent-color:var(--g)}
 </section>
 
 <!-- 18 TAREAS -->
-<section data-init="tasks" class="slide" data-sec="7 · Usabilidad" data-src="Hojas de observación (Anexos 5 y 6). Documento de grado, tablas de tiempos por tarea, de éxito y de problemas de usabilidad; límites de tiempo fijados en el protocolo de la prueba.">
+<section data-init="tasks" class="slide" data-sec="7 · Usabilidad" data-oe="6" data-src="Hojas de observación (Anexos 5 y 6). Documento de grado, tablas de tiempos por tarea, de éxito y de problemas de usabilidad; límites de tiempo fijados en el protocolo de la prueba.">
   <p class="k">Tiempo por tarea frente al límite del protocolo</p>
   <h2>Cuatro tareas en <em>87,5 segundos</em></h2>
   <div class="row" style="margin-top:8px">
@@ -516,7 +445,7 @@ input[type=range]{width:100%;accent-color:var(--g)}
 </section>
 
 <!-- 17 SUS -->
-<section data-init="sus" class="slide" data-sec="7 · Usabilidad" data-src="Hojas SUS del Anexo 6. Documento de grado, tabla Éxito en las tareas y puntaje SUS por participante. Referencia de 68 puntos: Brooke (1996); Bangor et al. (2008).">
+<section data-init="sus" class="slide" data-sec="7 · Usabilidad" data-oe="6" data-src="Hojas SUS del Anexo 6. Documento de grado, tabla Éxito en las tareas y puntaje SUS por participante. Referencia de 68 puntos: Brooke (1996); Bangor et al. (2008).">
   <p class="k">Cuestionario SUS · 6 comerciantes</p>
   <h2>SUS promedio <em>76,7</em>: sobre la línea de 68</h2>
   <div class="row" style="margin-top:8px">
@@ -532,7 +461,7 @@ input[type=range]{width:100%;accent-color:var(--g)}
 </section>
 
 <!-- 19 EVIDENCIA CAMPO -->
-<section class="slide" data-sec="Evidencia · Campo" data-src="Anexos 5 y 6 del documento: fotografías de campo y extracto de la base de producción (horas de Bolivia).">
+<section class="slide" data-sec="Evidencia · Campo" data-oe="6" data-src="Anexos 5 y 6 del documento: fotografías de campo y extracto de la base de producción (horas de Bolivia).">
   <p class="k">Prueba de campo · 15-nov-2026</p>
   <h2>Respaldo <em>documental</em> de la prueba</h2>
   <div class="row" style="height:420px;margin-top:10px">
@@ -574,7 +503,7 @@ input[type=range]{width:100%;accent-color:var(--g)}
 </section>
 
 <!-- 20 VENTANA -->
-<section class="slide" data-sec="8 · Retrospectiva" data-src="Documento de grado, Validación retrospectiva: ventana de 455 días y líneas de demanda por negocio. Autorizaciones firmadas el 17-nov-2026: Anexo 7.">
+<section class="slide" data-sec="8 · Retrospectiva" data-oe="7" data-src="Documento de grado, Validación retrospectiva: ventana de 455 días y líneas de demanda por negocio. Autorizaciones firmadas el 17-nov-2026: Anexo 7.">
   <p class="k">Validación retrospectiva · cómo se hizo</p>
   <h2>455 días de ventas <em>anotadas a mano</em></h2>
   <div style="margin-top:12px">
@@ -604,7 +533,7 @@ input[type=range]{width:100%;accent-color:var(--g)}
 </section>
 
 <!-- 21 RESULTADOS -->
-<section data-init="save" class="slide" data-sec="8 · Resultados" data-src="Documento de grado, Resultados obtenidos: tabla de costo total, ahorro estimado y nivel de servicio por negocio (ventana de 365 días).">
+<section data-init="save" class="slide" data-sec="8 · Resultados" data-oe="7" data-src="Documento de grado, Resultados obtenidos: tabla de costo total, ahorro estimado y nivel de servicio por negocio (ventana de 365 días).">
   <p class="k">Ahorro anual del motor frente a la decisión empírica · 365 días</p>
   <h2>Ahorra en <em>dos</em> negocios, cuesta más en <span class="bad">uno</span></h2>
   <div style="margin-top:20px;position:relative" id="saveChart"></div>
@@ -612,7 +541,7 @@ input[type=range]{width:100%;accent-color:var(--g)}
 </section>
 
 <!-- 22 DESGLOSE -->
-<section data-init="breakdown" class="slide" data-sec="8 · Resultados" data-src="Documento de grado, Resultados obtenidos: tabla de desglose de la diferencia por negocio (empírico menos motor).">
+<section data-init="breakdown" class="slide" data-sec="8 · Resultados" data-oe="7" data-src="Documento de grado, Resultados obtenidos: tabla de desglose de la diferencia por negocio (empírico menos motor).">
   <p class="k">¿De dónde sale la diferencia? Δ = empírico − motor (Bs)</p>
   <h2>Cada negocio gana o pierde <em>en un lugar distinto</em></h2>
   <div class="row" style="margin-top:6px;gap:18px" id="breakdown"></div>
@@ -620,7 +549,7 @@ input[type=range]{width:100%;accent-color:var(--g)}
 </section>
 
 <!-- 23 POR QUE -->
-<section data-init="why" class="slide" data-sec="9 · ¿Por qué?" data-src="Documento de grado: tabla de condiciones de compra (plazos); tabla de desglose (diferencia de capital); margen perdido: texto de Resultados obtenidos.">
+<section data-init="why" class="slide" data-sec="9 · ¿Por qué?" data-oe="7" data-src="Documento de grado: tabla de condiciones de compra (plazos); tabla de desglose (diferencia de capital); margen perdido: texto de Resultados obtenidos.">
   <p class="k">Condiciones de compra</p>
   <h2>El ahorro depende de <em>cómo compra</em> cada negocio</h2>
   <div class="row" style="margin-top:12px">
@@ -634,7 +563,7 @@ input[type=range]{width:100%;accent-color:var(--g)}
 </section>
 
 <!-- 24 ROBUSTEZ -->
-<section data-init="robust" class="slide" data-sec="9 · Robustez" data-src="Documento de grado, Resultados obtenidos: tabla de sensibilidad del ahorro a la regla del comerciante (nueve combinaciones); máximo de El Tornillo: texto del mismo apartado.">
+<section data-init="robust" class="slide" data-sec="9 · Robustez" data-oe="7" data-src="Documento de grado, Resultados obtenidos: tabla de sensibilidad del ahorro a la regla del comerciante (nueve combinaciones); máximo de El Tornillo: texto del mismo apartado.">
   <p class="k">Sensibilidad · 9 reglas distintas del comerciante</p>
   <h2>¿Cambia el signo si el comerciante <em>compra distinto</em>?</h2>
   <div style="margin-top:34px" id="dumbbell"></div>
@@ -656,20 +585,55 @@ input[type=range]{width:100%;accent-color:var(--g)}
   </div>
 </section>
 
-<!-- 25 SOSTENIBILIDAD -->
-<section data-init="cuota" class="slide" data-sec="10 · Sostenibilidad" data-src="Documento de grado, Ingeniería del Proyecto: cuota de referencia, tabla de sensibilidad de la cuota, análisis costo-beneficio y umbrales de la capa gratuita. Carga impositiva referencial: 13 % IVA + 3 % IT.">
-  <p class="k">Cuota Bs 35 al mes · Bs 420 al año</p>
-  <h2>La cuota se sostiene en el <em>perfil correcto</em></h2>
-  <div class="row" style="margin-top:10px">
-    <div class="f2 hbars" id="cuotaBars" style="padding-top:8px"></div>
+<!-- 25 COSTOS -->
+<section class="slide" data-sec="10 · Sostenibilidad" data-src="Documento de grado, Ingeniería del Proyecto: tablas de costo recurrente de operación, presupuesto de desarrollo y cuota de referencia. TC Bs 11,73 por USD. Carga impositiva referencial: 13 % IVA + 3 % IT.">
+  <p class="k">Costos y suscripción</p>
+  <h2>Cuánto cuesta y <em>cuánto se cobra</em></h2>
+  <div class="row" style="margin-top:18px">
+    <div class="f2 rv" style="--i:0">
+      <table>
+        <tr><th>Operación mensual (Bs)</th><th style="text-align:right">Mínimo</th><th style="text-align:right">Conservador</th></tr>
+        <tr><td>Dominio</td><td class="n">14,66</td><td class="n">14,66</td></tr>
+        <tr><td>Base de datos Neon</td><td class="n">0,00</td><td class="n">222,87</td></tr>
+        <tr><td>Cómputo serverless (Lambda, S3, CloudFront)</td><td class="n">0,00</td><td class="n">0,00</td></tr>
+        <tr><td>Railway, certificado TLS, correo y monitoreo</td><td class="n">0,00</td><td class="n">0,00</td></tr>
+        <tr><td><b>Total mensual</b></td><td class="n"><b>14,66</b></td><td class="n"><b>237,53</b></td></tr>
+        <tr><td><b>Total anual</b></td><td class="n"><b>175,92</b></td><td class="n"><b>2.850,36</b></td></tr>
+      </table>
+      <p class="note">Desarrollo (una sola vez): Bs 1.499,33 real · Bs 18.803,33 formal (con mano de obra a precio de mercado).</p>
+    </div>
     <div class="f1">
-      <div class="stat rv" style="--i:0"><div class="big"><span data-count="5.6" data-dec="1">0</span>%</div><p class="lbl">cuota / ahorro con los 2 negocios que ahorran</p></div>
-      <div class="stat rv" style="--i:1;margin-top:10px"><div class="big r"><span data-count="13.6" data-dec="1">0</span>%</div><p class="lbl">cuota / ahorro con los 3 negocios</p></div>
+      <div class="card g rv" style="--i:1;text-align:center;padding:22px">
+        <h3>Suscripción</h3>
+        <div class="big">Bs 35</div><p class="lbl">al mes · Bs 420 al año</p>
+        <p style="margin-top:14px;font-size:17px">Neto tras impuestos (16 %):<br><b>Bs 29,40 al mes</b></p>
+      </div>
+      <div class="card rv" style="--i:2;margin-top:20px"><h3>Nivel gratuito</h3><p style="font-size:16px">Hasta 15 productos y 1 usuario.</p></div>
     </div>
   </div>
-  <div class="row" style="margin-top:12px">
-    <div class="card g rv" style="--i:2;padding:10px 14px"><h3>Costo-beneficio</h3><p style="font-size:15px">21,6 a 1 (Keimy) · 13,9 a 1 (El Tornillo) · neto Bs 29,40/mes por empresa · 1 empresa cubre la operación, 9 en el escenario conservador.</p></div>
-    <div class="card y rv" style="--i:3;padding:10px 14px"><h3>Condición</h3><p style="font-size:15px">Vale para negocios que compran a <b>proveedores locales</b>, no para cualquier MyPE. Gratis hasta 15 SKU y 1 usuario.</p></div>
+</section>
+
+<!-- 25b PUNTO DE EQUILIBRIO -->
+<section class="slide" data-sec="10 · Sostenibilidad" data-src="Documento de grado, Ingeniería del Proyecto: punto de equilibrio y recuperación de la inversión formal.">
+  <p class="k">Punto de equilibrio · cuota neta Bs 29,40</p>
+  <h2>Rentable a partir de <em>9 empresas</em> suscritas</h2>
+  <div class="row" style="margin-top:14px">
+    <div class="f2 rv" style="--i:0">
+      <svg viewBox="0 0 700 370" width="100%">
+        <line x1="60" y1="320" x2="680" y2="320" stroke="#10211a" stroke-width="2"/><line x1="60" y1="20" x2="60" y2="320" stroke="#10211a" stroke-width="2"/>
+        <line x1="60" y1="177.5" x2="680" y2="177.5" stroke="#c8402f" stroke-width="3" stroke-dasharray="8 6"/>
+        <text x="70" y="168" font-size="13" font-weight="700" fill="#c8402f">costo mensual Bs 237,53</text>
+        <path class="draw" style="--len:800;--t:1.8s;--d:.4s" d="M60 320 L660 55.4" fill="none" stroke="#0f6b46" stroke-width="5"/>
+        <text x="650" y="45" text-anchor="end" font-size="13" font-weight="700" fill="#0f6b46">ingreso neto</text>
+        <g class="fade" style="--d:1.6s"><line x1="420" y1="161" x2="420" y2="320" stroke="#10211a" stroke-dasharray="4 4"/><circle cx="420" cy="161" r="8" fill="#10211a"/><text x="432" y="200" font-size="15" font-weight="700">9 empresas: Bs 264,60</text></g>
+        <g font-size="12" text-anchor="middle" fill="#6b766f"><text x="60" y="338">0</text><text x="220" y="338">4</text><text x="420" y="338">9</text><text x="660" y="338">15</text><text x="370" y="360">empresas suscritas</text></g>
+      </svg>
+    </div>
+    <div class="f1">
+      <div class="card g rv" style="--i:1;padding:12px 18px"><h3>Escenario conservador</h3><div class="big s">9 empresas</div><p class="lbl">237,53 / 29,40 = 8,08</p></div>
+      <div class="card rv" style="--i:2;padding:12px 18px;margin-top:18px"><h3>Escenario mínimo</h3><div class="big s">1 empresa</div><p class="lbl">solo se paga el dominio</p></div>
+      <div class="card y rv" style="--i:3;padding:12px 18px;margin-top:18px"><h3>Recuperar la inversión formal</h3><p style="font-size:16px;line-height:1.6">20 empresas: 54 meses<br>30 empresas: 29 meses<br>50 empresas: 15 meses</p></div>
+    </div>
   </div>
 </section>
 
@@ -681,58 +645,34 @@ input[type=range]{width:100%;accent-color:var(--g)}
   </svg>
   <div class="dvtx">
     <p class="k rv" style="--i:0;color:#9fc7b3">Sección 9 de 9</p>
-    <h1 class="rv" style="--i:1">Cumplimiento, límites y conclusiones</h1>
+    <h1 class="rv" style="--i:1">Resultados por objetivo y conclusiones</h1>
   </div>
 </section>
 
-<!-- 26 CUMPLIMIENTO -->
-<section class="slide" data-sec="11 · Objetivos" data-src="Documento de grado, Conclusiones (cumplimiento por objetivo) y Objetivos específicos con sus indicadores.">
-  <p class="k">Cumplimiento de objetivos específicos</p>
-  <h2>Seis cumplidos, <em>uno a medias</em></h2>
-  <table style="margin-top:6px;font-size:15px">
-    <tr><th style="width:36px">#</th><th>Objetivo</th><th>Indicador → resultado</th><th style="width:118px">Estado</th></tr>
-    <tr class="rv" style="--i:0"><td>1</td><td>Ingesta transaccional</td><td>Historias de prioridad alta + validación humana → foto y CSV con HITL por construcción</td><td><span class="pill">Cumplido</span></td></tr>
-    <tr class="rv" style="--i:1"><td>2</td><td>Motor ABC/EOQ/ROP/P-Q</td><td>100 % contra el oráculo (±0,01) → 7 suites, 47 casos</td><td><span class="pill">Cumplido</span></td></tr>
-    <tr class="rv" style="--i:2"><td>3</td><td>Interfaz PWA móvil</td><td>Manifiesto + service worker; tareas desde el móvil → instalable, offline</td><td><span class="pill">Cumplido</span></td></tr>
-    <tr class="rv" style="--i:3"><td>4</td><td>Arquitectura multiempresa</td><td>Ninguna consulta ve otra empresa → RLS FORCE, prueba verde</td><td><span class="pill">Cumplido</span></td></tr>
-    <tr class="rv" style="--i:4"><td>5</td><td>Despliegue ágil serverless</td><td>CI/CD sin intervención en AWS → pipeline definido; producción en Railway</td><td><span class="pill p">A medias</span></td></tr>
-    <tr class="rv" style="--i:5"><td>6</td><td>Usabilidad</td><td>SUS ≥ 68 y éxito ≥ 80 % → 76,7 y 87,5 % (n = 6)</td><td><span class="pill">Cumplido</span></td></tr>
-    <tr class="rv" style="--i:6"><td>7</td><td>Empírico vs. motor</td><td>Intervalos, sensibilidad y retrospectiva → +15,8 %, +8,5 %, −1,7 %</td><td><span class="pill">Cumplido*</span></td></tr>
+<!-- 26 RESULTADOS POR OBJETIVO -->
+<section class="slide" data-sec="11 · Objetivos" data-src="Documento de grado, Conclusiones y Objetivos específicos.">
+  <p class="k">Objetivos específicos</p>
+  <h2>Qué entrega <em>cada objetivo</em></h2>
+  <table style="margin-top:16px;font-size:17px">
+    <tr><th style="width:36px">#</th><th style="width:230px">Objetivo</th><th>Resultado</th></tr>
+    <tr class="rv" style="--i:0"><td><b>1</b></td><td><b>Ingesta de datos</b></td><td>Ventas, ingresos, ajustes y mermas; foto del cuaderno y CSV con validación humana</td></tr>
+    <tr class="rv" style="--i:1"><td><b>2</b></td><td><b>Motor algorítmico</b></td><td>ABC, EOQ, ROP y P/Q; reproduce el 100 % de los valores de referencia (±0,01)</td></tr>
+    <tr class="rv" style="--i:2"><td><b>3</b></td><td><b>Interfaz PWA</b></td><td>Instalable desde el navegador del celular; muestra qué pedir y cuánto</td></tr>
+    <tr class="rv" style="--i:3"><td><b>4</b></td><td><b>Arquitectura multiempresa</b></td><td>Aislamiento por empresa con Row-Level Security: ninguna ve datos de otra</td></tr>
+    <tr class="rv" style="--i:4"><td><b>5</b></td><td><b>Despliegue ágil</b></td><td>Integración y entrega continuas definidas como código; servicio en línea desde el 5-nov-2026</td></tr>
+    <tr class="rv" style="--i:5"><td><b>6</b></td><td><b>Usabilidad</b></td><td>SUS 76,7 (meta 68) y 87,5 % de tareas sin ayuda (meta 80 %)</td></tr>
+    <tr class="rv" style="--i:6"><td><b>7</b></td><td><b>Empírico vs. motor</b></td><td>Keimy Scent +15,8 % · El Tornillo +8,5 % · Pachiplac −1,7 % (estimación)</td></tr>
   </table>
-  <p class="note">* Como estimación exploratoria bajo supuestos, no como demostración del beneficio en operación. Ningún objetivo quedó sin cumplir.</p>
-</section>
-
-<!-- 27 LIMITACIONES -->
-<section class="slide" data-sec="12 · Limitaciones" data-src="Documento de grado, Conclusiones (alcance de la evaluación), Recomendaciones y Delimitación del proyecto.">
-  <p class="k">Con honestidad</p>
-  <h2>Lo que este trabajo <em>no demuestra</em></h2>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px">
-    <div class="card rv" style="--i:0;text-align:center"><div class="big s">n = 6</div><p style="font-size:15px;margin-top:8px">Usabilidad por conveniencia, una jornada, rubros afines</p></div>
-    <div class="card rv" style="--i:1;text-align:center"><div class="big s">n = 3</div><p style="font-size:15px;margin-top:8px">Negocios y una corrida de un año: descriptivo, no inferencial</p></div>
-    <div class="card rv" style="--i:2;text-align:center"><div class="big s r">Estimado</div><p style="font-size:15px;margin-top:8px">El ahorro es contrafactual; falta medirlo con el motor operando</p></div>
-  </div>
-  <div class="row" style="margin-top:22px">
-    <div class="card y rv" style="--i:4;padding:10px 14px"><h3>Alcance</h3><p style="font-size:15px">Compra-reventa con demanda independiente. Fuera: perecederos y manufactura.</p></div>
-    <div class="card y rv" style="--i:5;padding:10px 14px"><h3>Infraestructura</h3><p style="font-size:15px">Producción provisional en Railway; AWS pendiente.</p></div>
-    <div class="card y rv" style="--i:6;padding:10px 14px"><h3>Seguridad pendiente</h3><p style="font-size:15px">Refresh token con rotación, límite de intentos, recuperación de contraseña.</p></div>
-  </div>
 </section>
 
 <!-- 28 CONCLUSIONES -->
-<section class="slide" data-sec="13 · Conclusiones" data-src="Documento de grado, Conclusiones y Trabajo futuro. Nivel de servicio óptimo con venta perdida: Silver et al. (1998).">
+<section class="slide" data-sec="13 · Conclusiones" data-src="Documento de grado, Conclusiones.">
   <p class="k">Respuesta al problema</p>
   <h2>Los modelos no cambian: <em>se hacen usables</em></h2>
-  <div class="row" style="margin-top:16px">
-    <div class="card g rv" style="--i:0"><div class="big s">Usable</div><p style="font-size:16px;margin-top:6px">Comerciantes sin formación matemática lo operan: SUS 76,7 y 87,5 % de éxito.</p></div>
-    <div class="card y rv" style="--i:1"><div class="big s" style="color:#a67c00">Heterogéneo</div><p style="font-size:16px;margin-top:6px">Ahorra con proveedores locales y plazos cortos; cuesta más con producto caro y entrega lenta.</p></div>
-    <div class="card rv" style="--i:2"><div class="big s">Acotado</div><p style="font-size:16px;margin-top:6px">El aporte es de ingeniería y adopción; medir el beneficio exige operar el motor.</p></div>
-  </div>
-  <h3 style="font:700 13px var(--mono);letter-spacing:2px;margin:26px 0 10px">TRABAJO FUTURO</h3>
-  <div class="flow">
-    <div class="node rv" style="--i:3">Nivel de servicio según margen y costo de mantener</div>
-    <div class="node rv" style="--i:4">Más negocios, 2+ años, motor en operación</div>
-    <div class="node rv" style="--i:6">Despliegue en AWS</div>
-    <div class="node rv" style="--i:7">Consolidación de pedidos por proveedor</div>
+  <div class="row" style="margin-top:110px;gap:30px;text-align:center">
+    <div class="card rv f1" style="--i:0;padding:40px 20px"><div class="big s">Registra</div><p style="margin-top:10px">sus ventas desde el celular</p></div>
+    <div class="card y rv f1" style="--i:1;padding:40px 20px"><div class="big s">El motor calcula</div><p style="margin-top:10px">sin pedir formación matemática</p></div>
+    <div class="card g rv f1" style="--i:2;padding:40px 20px"><div class="big s">Decide</div><p style="margin-top:10px">qué pedir, cuánto y cuándo</p></div>
   </div>
 </section>
 
@@ -826,67 +766,6 @@ init['enc']=function(s){
     {n:'Quiebre = impacto alto',v:54,l:'54 %',c:'r'},{n:'Quiere explicación en español',v:74,l:'74 %'},{n:'Disposición a adoptar (4–5)',v:76,l:'76 %'}],{max:100});
   var h=document.createElement('p');h.className='note';h.textContent='→ PWA móvil · ingesta por fotografía · explicaciones en lenguaje natural · alertas de reorden';$('#encBars',s).appendChild(h);
 };
-var CAT=[['PROD-001',6000,65],['PROD-002',5000,55],['PROD-010',800,250],['PROD-015',120,600],['PROD-014',150,450],['PROD-008',1500,42],
-  ['PROD-009',1200,45],['PROD-012',400,120],['PROD-005',3000,15],['PROD-007',2000,18],['PROD-006',2500,12],['PROD-004',3500,8],['PROD-013',300,85],['PROD-011',600,35],['PROD-003',4000,5]];
-init['abc']=function(s){
-  var el=$('#pareto',s);var d=CAT.map(function(r){return{n:r[0],v:r[1]*r[2]}}).sort(function(a,b){return b.v-a.v}),tot=d.reduce(function(a,b){return a+b.v},0),
-    W=760,H=420,L=50,B=60,T=20,pw=(W-L-20)/d.length,mx=d[0].v,acc=0,pts=[],h='';
-  d.forEach(function(r,k){acc+=r.v;r.acc=acc/tot;r.cls=acc/tot<=.8?'A':(acc/tot<=.95?'B':'C')});
-  var col={A:'#0f6b46',B:'#f4b400',C:'#9aa59d'};
-  h+='<line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-20)+'" y2="'+(H-B)+'" stroke="#10211a" stroke-width="2"/>';
-  [80,95].forEach(function(p){var y=T+(H-B-T)*(1-p/100);h+='<line x1="'+L+'" x2="'+(W-20)+'" y1="'+y+'" y2="'+y+'" stroke="#c8402f" stroke-dasharray="6 5"/><text x="'+(W-24)+'" y="'+(y-5)+'" text-anchor="end" font-size="12" fill="#c8402f" font-weight="700">'+p+' %</text>'});
-  d.forEach(function(r,k){var bh=(H-B-T)*(r.v/mx)*.55,x=L+k*pw+6;
-    h+='<rect class="fade" style="--d:'+(.2+k*.1)+'s" x="'+x+'" y="'+(H-B-bh)+'" width="'+(pw-12)+'" height="'+bh+'" fill="'+col[r.cls]+'"/>';
-    h+='<text x="'+(x+(pw-12)/2)+'" y="'+(H-B+14)+'" font-size="9" text-anchor="end" transform="rotate(-50 '+(x+(pw-12)/2)+' '+(H-B+14)+')">'+r.n+'</text>';
-    pts.push((x+(pw-12)/2)+','+(T+(H-B-T)*(1-r.acc)))});
-  h+='<polyline class="draw" style="--len:1400;--t:2.2s;--d:.5s" points="'+pts.join(' ')+'" fill="none" stroke="#10211a" stroke-width="3"/>';
-  h+='<text x="'+L+'" y="14" font-size="11" fill="#6b766f">% acumulado del valor de consumo anual</text>';
-  [['A','#0f6b46',250],['B','#f4b400',320],['C','#9aa59d',390]].forEach(function(c){h+='<rect x="'+(W-170+(c[2]-250))+'" y="'+(H-120)+'" width="12" height="12" fill="'+c[1]+'"/><text x="'+(W-154+(c[2]-250))+'" y="'+(H-110)+'" font-size="12" font-weight="700">'+c[0]+'</text>'});
-  el.innerHTML=h;
-};
-init['eoq']=function(s){
-  var D=6000,S=150,H=13,W=700,Ht=380,L=50,B=36,T=16,Qmin=60,Qmax=900,Ymax=9000;
-  function X(q){return L+(q-Qmin)/(Qmax-Qmin)*(W-L-20)} function Y(v){return T+(Ht-B-T)*(1-Math.min(v,Ymax)/Ymax)}
-  function path(f){var p='';for(var q=Qmin;q<=Qmax;q+=8){p+=(p?'L':'M')+X(q).toFixed(1)+' '+Y(f(q)).toFixed(1)}return p}
-  var el=$('#eoqSvg',s);
-  var h='<line x1="'+L+'" y1="'+(Ht-B)+'" x2="'+(W-20)+'" y2="'+(Ht-B)+'" stroke="#10211a" stroke-width="2"/><line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+(Ht-B)+'" stroke="#10211a" stroke-width="2"/>';
-  h+='<path class="draw" style="--len:1500;--t:1.6s;--d:.2s" d="'+path(function(q){return D/q*S})+'" fill="none" stroke="#c8402f" stroke-width="3"/>';
-  h+='<path class="draw" style="--len:1500;--t:1.6s;--d:.5s" d="'+path(function(q){return q/2*H})+'" fill="none" stroke="#f4b400" stroke-width="3"/>';
-  h+='<path class="draw" style="--len:1800;--t:2s;--d:.8s" d="'+path(function(q){return D/q*S+q/2*H})+'" fill="none" stroke="#0f6b46" stroke-width="5"/>';
-  h+='<text x="'+(X(110))+'" y="'+Y(7000)+'" font-size="13" fill="#c8402f" font-weight="700">costo de pedir</text><text x="'+X(700)+'" y="'+Y(4900)+'" font-size="13" fill="#a67c00" font-weight="700">costo de mantener</text><text x="'+X(520)+'" y="'+Y(5900)+'" font-size="13" fill="#0f6b46" font-weight="700">costo total</text>';
-  h+='<line id="qLine" y1="'+T+'" y2="'+(Ht-B)+'" stroke="#10211a" stroke-dasharray="4 4"/><circle id="qDot" r="8" fill="#10211a"/>';
-  h+='<text x="'+(W/2)+'" y="'+(Ht-8)+'" text-anchor="middle" font-size="12" fill="#6b766f">tamaño del pedido Q (unidades)</text><text x="12" y="'+(Ht/2)+'" font-size="12" fill="#6b766f" transform="rotate(-90 12 '+(Ht/2)+')">costo anual (Bs)</text>';
-  el.innerHTML=h;
-  var sl=$('#qSlider',s),out=$('#eoqOut',s);
-  function upd(){var q=+sl.value,ped=D/q*S,man=q/2*H,tot=ped+man,opt=Math.sqrt(2*D*S/H),tot0=D/opt*S+opt/2*H;
-    $('#qLine',s).setAttribute('x1',X(q));$('#qLine',s).setAttribute('x2',X(q));$('#qDot',s).setAttribute('cx',X(q));$('#qDot',s).setAttribute('cy',Y(tot));
-    out.innerHTML='<span class="chip">Q = '+q+'</span><span class="chip r">pedir Bs '+fmt(ped)+'</span><span class="chip y">mantener Bs '+fmt(man)+'</span><span class="chip g">total Bs '+fmt(tot)+'</span><span class="chip">'+(q===Math.round(opt)?'¡es el EOQ!':'+Bs '+fmt(tot-tot0)+' sobre el mínimo')+'</span>'}
-  sl.oninput=upd;sl.value=372;upd();
-};
-function saw(el,pts,W,H,o){
-  var h='<line x1="40" y1="'+(H-30)+'" x2="'+(W-10)+'" y2="'+(H-30)+'" stroke="#10211a" stroke-width="2"/><line x1="40" y1="10" x2="40" y2="'+(H-30)+'" stroke="#10211a" stroke-width="2"/>';
-  o.lines.forEach(function(l){var y=l.y;h+='<line x1="40" x2="'+(W-10)+'" y1="'+y+'" y2="'+y+'" stroke="'+l.c+'" stroke-dasharray="7 5" stroke-width="2"/><text x="'+(W-12)+'" y="'+(y-5)+'" text-anchor="end" font-size="12" font-weight="700" fill="'+l.c+'">'+l.t+'</text>'});
-  h+='<path class="draw" style="--len:'+o.len+';--t:'+o.t+'s;--d:.4s" d="'+pts+'" fill="none" stroke="#10211a" stroke-width="3"/>';
-  (o.extra||[]).forEach(function(e){h+=e});el.innerHTML=h;
-}
-init['rop']=function(s){
-  var W=720,H=400,d=16.4,L=3,SS=24,Q=372,rop=d*L+SS,top=Q+SS,dayX=function(t){return 40+t/70*(W-60)},sy=function(v){return 10+(H-40)*(1-v/430)};
-  var cyc=Q/d,p='M'+dayX(0)+' '+sy(top),t=0,k=0;
-  for(;k<3;k++){var t0=k*cyc,tOrder=t0+(top-rop)/d;p+='L'+dayX(tOrder)+' '+sy(rop);p+='L'+dayX(tOrder+L)+' '+sy(SS);p+='L'+dayX(tOrder+L)+' '+sy(top)}
-  var tO=(top-rop)/d,extra=['<g class="fade" style="--d:2s"><line x1="'+dayX(tO)+'" x2="'+dayX(tO+L)+'" y1="'+sy(SS)+'" y2="'+sy(SS)+'" stroke="#c8402f" stroke-width="5"/><text x="'+dayX(tO+L/2)+'" y="'+(sy(SS)+22)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#c8402f">L = 3 días</text><circle cx="'+dayX(tO)+'" cy="'+sy(rop)+'" r="7" fill="#c8402f"/><text x="'+(dayX(tO)+12)+'" y="'+(sy(rop)-12)+'" font-size="12" font-weight="700">¡pedir ya!</text></g>'];
-  saw($('#ropSvg',s),p,W,H,{len:3200,t:5,lines:[{y:sy(rop),c:'#c8402f',t:'ROP = d·L + SS'},{y:sy(SS),c:'#0f6b46',t:'stock de seguridad SS'}],extra:extra});
-};
-init['pq']=function(s){
-  var d=16.4,L=3,SS=24,Q=372,rop=d*L+SS,top=Q+SS,W=500,H=220;
-  var X=function(t){return 40+t/70*(W-55)},Y=function(v){return 10+(H-40)*(1-v/430)};
-  var cyc=Q/d,p='M'+X(0)+' '+Y(top);
-  for(var k=0;k<3;k++){var tO=k*cyc+(top-rop)/d;p+='L'+X(tO)+' '+Y(rop)+'L'+X(tO+L)+' '+Y(SS)+'L'+X(tO+L)+' '+Y(top)}
-  saw($('#qSvg',s),p,W,H,{len:1800,t:3.5,lines:[{y:Y(rop),c:'#c8402f',t:'ROP'}]});
-  var R=14,peak=d*R+SS,p2='M'+X(0)+' '+Y(peak),x='';
-  for(var j=0;j<5;j++){var t0=j*R;p2+='L'+X(t0+R-L)+' '+Y(SS+d*L)+'L'+X(t0+R)+' '+Y(SS)+'L'+X(t0+R)+' '+Y(peak);x+='<line x1="'+X(t0+R-L)+'" x2="'+X(t0+R-L)+'" y1="'+Y(0)+'" y2="'+Y(peak+30)+'" stroke="#a67c00" stroke-dasharray="3 4"/>'}
-  saw($('#pSvg',s),p2,W,H,{len:1800,t:3.5,lines:[{y:Y(SS),c:'#0f6b46',t:'SS'}],extra:['<g class="fade" style="--d:1.5s">'+x+'<text x="'+X(R-L)+'" y="'+(H-14)+'" font-size="11" fill="#a67c00" font-weight="700">revisión cada R días</text></g>']});
-};
-init['test']=function(s){hbars($('#testBars',s),[{n:'Backend',v:230,l:'230'},{n:'Frontend',v:106,l:'106',c:'y'}],{max:230})};
 init['sus']=function(s){
   var r=[['P1 · accesorios celular',85,'g'],['P2 · celulares y repuestos',82.5,'g'],['P3 · telas',65,'r'],['P4 · electrodomésticos',72.5,'g'],['P5 · electrodomésticos',67.5,'r'],['P6 · tecnología y celulares',87.5,'g']];
   hbars($('#susBars',s),r.map(function(x){return{n:x[0],v:x[1],l:fmt(x[1],1),c:x[2]==='r'?'r':''}}),{max:100,mark:68});
@@ -940,9 +819,6 @@ init['robust']=function(s){
     +'<div class="fade" style="--d:'+(1.4+k*.2)+'s;position:absolute;top:38px;left:'+X(x[1])+'%;font:700 12px var(--mono);transform:translateX(-50%)">'+fmt(x[1])+'</div><div class="fade" style="--d:'+(1.4+k*.2)+'s;position:absolute;top:38px;left:'+X(x[2])+'%;font:700 12px var(--mono);transform:translateX(-50%)">'+fmt(x[2])+'</div></div>'});
   el.innerHTML=h;
 };
-init['cuota']=function(s){hbars($('#cuotaBars',s),[{n:'Ahorro medio · 2 negocios',v:7449.5,l:'Bs 7.449,50'},{n:'Ahorro medio · 3 negocios',v:3099,l:'Bs 3.099',c:'y'},{n:'Cuota anual (35 × 12)',v:420,l:'Bs 420',c:'r'}],{max:7449.5});
-  var e=$('#cuotaBars',s);var n=document.createElement('p');n.className='note';n.textContent='Dos casos con ahorro: (9.066 + 5.833) / 2 · Tres negocios: (9.066 + 5.833 − 5.602) / 3';e.appendChild(n)};
-
 /* ===== navegación ===== */
 function show(n){
   n=Math.max(0,Math.min(slides.length-1,n));if(n===cur)return;
@@ -951,6 +827,7 @@ function show(n){
   var s=slides[n];counters(s);if(s.dataset.init&&init[s.dataset.init])init[s.dataset.init](s);
   $('#bar').style.width=((n+1)/slides.length*100)+'%';history.replaceState(null,'','#'+(n+1));
 }
+slides.forEach(function(s){if(s.dataset.oe){var o=document.createElement('div');o.className='oe';o.textContent='Objetivo específico '+s.dataset.oe;s.appendChild(o)}});
 slides.forEach(function(s){if(s.dataset.src){var q=document.createElement('div');q.className='src';q.textContent='Fuente: '+s.dataset.src;s.appendChild(q)}});
 slides.forEach(function(s,k){if(k===0||k===slides.length-1||s.classList.contains('divider'))return;var f=document.createElement('div');f.className='foot';f.innerHTML='<span>Guzmán Marca · Defensa de Proyecto de Grado</span><span>'+(k+1)+' / '+slides.length+'</span>';s.appendChild(f)});
 function fit(){deck.style.transform='scale('+Math.min(innerWidth/1280,innerHeight/720)+')'}

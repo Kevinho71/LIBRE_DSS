@@ -216,23 +216,23 @@ export const ProductosPage: React.FC = () => {
                 <TableBody>
                   {items.map((p) => (
                     <TableRow key={p.id} className={cn(p.estadoAlerta === 'sin_stock' && 'bg-destructive/5')}>
-                      <TableCell className="text-xs">{p.sku ?? '—'}</TableCell>
-                      <TableCell>
+                      <TableCell secondary label="SKU" className="text-xs">{p.sku ?? '—'}</TableCell>
+                      <TableCell primary>
                         <div className="font-medium text-foreground">{p.nombre}</div>
                         <div className="text-xs text-muted-foreground">
                           {p.unidadMedida}
                           {p.unidadCompra ? ` · compra: ${p.unidadCompra} (×${p.factorConversion})` : ''}
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell label="Clase">
                         <ClaseAbcBadge categoria={p.categoriaAbc} />
                       </TableCell>
-                      <TableCell>
+                      <TableCell label="Estado">
                         <EstadoAlertaBadge estado={p.estadoAlerta} />
                       </TableCell>
-                      <TableCell className="text-right font-medium">{p.stockActual}</TableCell>
-                      <TableCell className="text-right text-xs">{p.ropCalculado ?? '—'}</TableCell>
-                      <TableCell className="text-right text-xs">{formatCurrency(p.precioVenta)}</TableCell>
+                      <TableCell label="Stock" className="text-right font-medium">{p.stockActual}</TableCell>
+                      <TableCell secondary label="ROP" className="text-right text-xs">{p.ropCalculado ?? '—'}</TableCell>
+                      <TableCell label="Precio venta" className="text-right text-xs">{formatCurrency(p.precioVenta)}</TableCell>
                       <TableCell>
                         <div className="flex items-center justify-end gap-1">
                           <Button

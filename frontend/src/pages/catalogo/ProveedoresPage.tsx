@@ -63,10 +63,10 @@ export const ProveedoresPage: React.FC = () => {
               <TableBody>
                 {proveedores.map((p) => (
                   <TableRow key={p.id}>
-                    <TableCell className="font-medium text-foreground">{p.nombre}</TableCell>
-                    <TableCell className="text-xs">{p.contacto ?? '—'}</TableCell>
-                    <TableCell className="text-xs">{p.telefono ?? '—'}</TableCell>
-                    <TableCell className="text-xs">{formatDate(p.createdAt)}</TableCell>
+                    <TableCell primary className="font-medium text-foreground">{p.nombre}</TableCell>
+                    <TableCell label="Contacto" className="text-xs">{p.contacto ?? '—'}</TableCell>
+                    <TableCell label="Teléfono" className="text-xs">{p.telefono ?? '—'}</TableCell>
+                    <TableCell secondary label="Alta" className="text-xs">{formatDate(p.createdAt)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

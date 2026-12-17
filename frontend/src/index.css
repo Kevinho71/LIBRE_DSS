@@ -59,3 +59,77 @@
     min-height: 100vh;
   }
 }
+
+/* Celular: cada fila es una tarjeta (sin scroll horizontal). Ver components/ui/table.tsx */
+@media (max-width: 767px) {
+  .responsive-table,
+  .responsive-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .responsive-table thead {
+    display: none;
+  }
+  .responsive-table tbody tr:not([data-more]) {
+    border-width: 1px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.75rem;
+  }
+  .responsive-table tbody tr[data-more] {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .responsive-table tr[data-more] td {
+    display: block;
+  }
+  .responsive-table tbody tr td {
+    display: block;
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    order: 1;
+  }
+  .responsive-table tbody tr td:empty {
+    display: none;
+  }
+  .responsive-table tbody tr td > div {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  .responsive-table td[data-label] {
+    grid-column: auto;
+  }
+  .responsive-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    color: hsl(var(--muted-foreground));
+  }
+  .responsive-table tbody tr td[data-primary] {
+    grid-column: 1 / -1;
+    order: 0;
+  }
+  .responsive-table tbody tr td[data-secondary] {
+    display: none;
+    order: 2;
+  }
+  .responsive-table tbody tr[data-open] td[data-secondary] {
+    display: block;
+  }
+  .responsive-table tbody tr td[data-toggle] {
+    order: 3;
+  }
+}

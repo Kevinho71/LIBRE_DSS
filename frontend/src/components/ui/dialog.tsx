@@ -55,7 +55,7 @@ export const Dialog: React.FC<DialogProps> = ({ open, onOpenChange, children, cl
       <div
         ref={panelRef}
         className={cn(
-          'relative z-50 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border bg-card p-6 shadow-xl',
+          'relative z-50 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border bg-card p-4 sm:p-6 shadow-xl',
           variant === 'bottom' && 'rounded-b-none pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-b-xl',
           className
         )}

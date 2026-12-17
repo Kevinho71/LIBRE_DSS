@@ -77,7 +77,7 @@ export const DashboardPage: React.FC = () => {
       ) : (
         <>
           {/* Ventas: lo primero que el dueño quiere ver al abrir la aplicación */}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <KpiCard
               titulo="Ventas de hoy"
               valor={formatCurrency(kpis.ventas.hoy.monto)}
@@ -103,7 +103,7 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           {/* KPIs ejecutivos (HU-26) */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
             <KpiCard
               titulo="Productos activos"
               valor={String(kpis.productosActivos)}

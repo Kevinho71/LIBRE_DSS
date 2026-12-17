@@ -64,7 +64,7 @@ export const ReporteCostosPage: React.FC = () => {
             Filtros
           </CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <CardContent className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
           <div className="space-y-1.5 lg:col-span-2">
             <Label htmlFor="reporte-producto">Producto (opcional)</Label>
             <ProductAutocomplete id="reporte-producto" value={producto} onChange={setProducto} />
@@ -109,7 +109,7 @@ export const ReporteCostosPage: React.FC = () => {
         </Alert>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
             <KpiCard titulo="Costo empírico" valor={formatCurrency(data.politicaEmpirica.costoTotal)} icono={FileBarChart} tono="warning" />
             <KpiCard titulo="Costo DSS" valor={formatCurrency(data.politicaDss.costoTotal)} icono={FileBarChart} tono="primary" />
             <KpiCard
@@ -194,17 +194,17 @@ export const ReporteCostosPage: React.FC = () => {
                   <TableBody>
                     {data.productos.map((p: ResumenSkuReporteCostosDTO) => (
                       <TableRow key={p.productoId}>
-                        <TableCell>
+                        <TableCell primary>
                           <div className="font-medium text-foreground">{p.nombre}</div>
                           {p.sku && <div className="text-xs text-muted-foreground">SKU {p.sku}</div>}
                         </TableCell>
-                        <TableCell className="text-right text-xs">{p.demandaTotal}</TableCell>
-                        <TableCell className="text-right text-xs">{formatCurrency(p.politicaEmpirica.costoTotal)}</TableCell>
-                        <TableCell className="text-right text-xs">{formatCurrency(p.politicaDss.costoTotal)}</TableCell>
-                        <TableCell className="text-right text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                        <TableCell secondary label="Demanda" className="text-right text-xs">{p.demandaTotal}</TableCell>
+                        <TableCell secondary label="Costo empírico" className="text-right text-xs">{formatCurrency(p.politicaEmpirica.costoTotal)}</TableCell>
+                        <TableCell secondary label="Costo DSS" className="text-right text-xs">{formatCurrency(p.politicaDss.costoTotal)}</TableCell>
+                        <TableCell label="Ahorro" className="text-right text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                           {formatCurrency(p.ahorro)}
                         </TableCell>
-                        <TableCell className="text-right text-xs">{p.ahorroPorcentual.toFixed(2)}%</TableCell>
+                        <TableCell label="Ahorro %" className="text-right text-xs">{p.ahorroPorcentual.toFixed(2)}%</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

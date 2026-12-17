@@ -127,7 +127,7 @@ export const SistemasPage: React.FC = () => {
         </Alert>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold">Productos con política</CardTitle>
@@ -193,30 +193,30 @@ export const SistemasPage: React.FC = () => {
                   <TableBody>
                     {items.map((item) => (
                       <TableRow key={item.productoId}>
-                        <TableCell>
+                        <TableCell primary>
                           <div className="font-medium text-foreground">{item.nombre}</div>
                           {item.sku && <div className="text-xs text-muted-foreground">SKU {item.sku}</div>}
                         </TableCell>
-                        <TableCell>
+                        <TableCell label="Clase">
                           <ClaseAbcBadge categoria={item.categoriaAbc} />
                         </TableCell>
-                        <TableCell>
+                        <TableCell label="Política">
                           <PoliticaBadge politica={item.politica} />
                         </TableCell>
-                        <TableCell>
+                        <TableCell secondary label="Fase">
                           <FaseArranqueBadge fase={item.faseArranque} />
                         </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
+                        <TableCell secondary label="Historial" className="text-xs text-muted-foreground">
                           {item.diasHistorial} d · {item.diasConVenta} con venta
                         </TableCell>
-                        <TableCell>
+                        <TableCell label="Parámetros">
                           {item.cuantitativoHabilitado ? (
                             <ParametrosCelda item={item} />
                           ) : (
                             <span className="text-xs text-muted-foreground">Heurístico (Min/Max manual)</span>
                           )}
                         </TableCell>
-                        <TableCell className="text-right text-xs">
+                        <TableCell secondary label="Min / Máx" className="text-right text-xs">
                           {fmt(item.stockMinimoManual)} / {fmt(item.stockMaximoManual)}
                         </TableCell>
                         <TableCell className="text-right">
@@ -244,7 +244,7 @@ export const SistemasPage: React.FC = () => {
       )}
 
       <Card>
-        <CardHeader className="flex-row items-start justify-between space-y-0 pb-3">
+        <CardHeader className="flex-col gap-3 space-y-0 pb-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2 text-base">
               <BellRing className="h-4 w-4 text-primary" />
@@ -284,22 +284,22 @@ export const SistemasPage: React.FC = () => {
                 <TableBody>
                   {alertas.map((a) => (
                     <TableRow key={a.productoId}>
-                      <TableCell>
+                      <TableCell primary>
                         <div className="font-medium text-foreground">{a.nombre}</div>
                         {a.sku && <div className="text-xs text-muted-foreground">SKU {a.sku}</div>}
                       </TableCell>
-                      <TableCell>
+                      <TableCell secondary label="Fase">
                         <FaseArranqueBadge fase={a.faseArranque} />
                       </TableCell>
-                      <TableCell>
+                      <TableCell label="Tipo">
                         <Badge variant={a.tipo === 'bajo_minimo' ? 'destructive' : 'claseB'}>
                           {ETIQUETA_TIPO_ALERTA[a.tipo]}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right text-xs">{fmt(a.stockActual)}</TableCell>
-                      <TableCell className="text-right text-xs">{fmt(a.stockMinimoManual)}</TableCell>
-                      <TableCell className="text-right text-xs">{fmt(a.stockMaximoManual)}</TableCell>
-                      <TableCell className="text-right text-sm font-bold text-foreground">
+                      <TableCell label="Stock" className="text-right text-xs">{fmt(a.stockActual)}</TableCell>
+                      <TableCell secondary label="Mín" className="text-right text-xs">{fmt(a.stockMinimoManual)}</TableCell>
+                      <TableCell secondary label="Máx" className="text-right text-xs">{fmt(a.stockMaximoManual)}</TableCell>
+                      <TableCell label="Cantidad sugerida" className="text-right text-sm font-bold text-foreground">
                         {fmt(a.cantidadSugerida)}
                       </TableCell>
                     </TableRow>

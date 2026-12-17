@@ -22,7 +22,7 @@ export const RevisionPeriodicaCard: React.FC = () => {
 
   return (
     <Card>
-      <CardHeader className="flex-row items-start justify-between space-y-0 pb-3">
+      <CardHeader className="flex-col gap-3 space-y-0 pb-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <CardTitle className="flex items-center gap-2 text-base">
             <CalendarClock className="h-4 w-4 text-primary" />
@@ -76,20 +76,20 @@ export const RevisionPeriodicaCard: React.FC = () => {
               <TableBody>
                 {sugerencias.map((s) => (
                   <TableRow key={s.productoId}>
-                    <TableCell>
+                    <TableCell label="Clase">
                       <ClaseAbcBadge categoria={s.categoriaAbc} />
                     </TableCell>
-                    <TableCell>
+                    <TableCell primary>
                       <div className="font-medium text-foreground">{s.nombre}</div>
                       {s.sku && <div className="text-xs text-muted-foreground">SKU {s.sku}</div>}
                     </TableCell>
-                    <TableCell>
+                    <TableCell secondary label="Fase">
                       <FaseArranqueBadge fase={s.faseArranque} />
                     </TableCell>
-                    <TableCell className="text-right text-xs">{s.intervaloRevisionDias ?? '—'}</TableCell>
-                    <TableCell className="text-right text-xs">{fmt(s.nivelObjetivoT)}</TableCell>
-                    <TableCell className="text-right text-xs">{fmt(s.posicionInventario)}</TableCell>
-                    <TableCell className="text-right text-sm font-bold text-foreground">{fmt(s.cantidadSugerida)}</TableCell>
+                    <TableCell secondary label="R (días)" className="text-right text-xs">{s.intervaloRevisionDias ?? '—'}</TableCell>
+                    <TableCell secondary label="T" className="text-right text-xs">{fmt(s.nivelObjetivoT)}</TableCell>
+                    <TableCell label="Posición" className="text-right text-xs">{fmt(s.posicionInventario)}</TableCell>
+                    <TableCell label="Pedir (q)" className="text-right text-sm font-bold text-foreground">{fmt(s.cantidadSugerida)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

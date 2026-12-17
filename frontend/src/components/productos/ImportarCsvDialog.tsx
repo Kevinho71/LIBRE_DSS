@@ -164,8 +164,8 @@ export const ImportarCsvDialog: React.FC<ImportarCsvDialogProps> = ({ open, onOp
               <TableBody>
                 {resultado.omitidosDetalle.map((o) => (
                   <TableRow key={`${o.fila}-${o.sku ?? ''}`}>
-                    <TableCell className="text-xs">{o.fila}</TableCell>
-                    <TableCell className="text-xs">{o.sku ?? '—'}</TableCell>
+                    <TableCell label="Fila" className="text-xs">{o.fila}</TableCell>
+                    <TableCell label="SKU" className="text-xs">{o.sku ?? '—'}</TableCell>
                     <TableCell className="text-xs">{ETIQUETA_MOTIVO[o.motivo] ?? o.motivo}</TableCell>
                   </TableRow>
                 ))}

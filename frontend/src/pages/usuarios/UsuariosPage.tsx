@@ -111,7 +111,7 @@ export const UsuariosPage: React.FC = () => {
                     const esUnoMismo = u.id === usuarioActual?.id;
                     return (
                       <TableRow key={u.id}>
-                        <TableCell>
+                        <TableCell primary>
                           <div className="font-medium text-foreground">
                             {u.nombre}
                             {esUnoMismo && <span className="ml-2 text-xs text-muted-foreground">(tú)</span>}
@@ -140,7 +140,7 @@ export const UsuariosPage: React.FC = () => {
                             </Select>
                           </div>
                         </TableCell>
-                        <TableCell className="text-xs">{formatDate(u.createdAt)}</TableCell>
+                        <TableCell secondary label="Alta" className="text-xs">{formatDate(u.createdAt)}</TableCell>
                         <TableCell className="text-right">
                           <Button
                             type="button"
