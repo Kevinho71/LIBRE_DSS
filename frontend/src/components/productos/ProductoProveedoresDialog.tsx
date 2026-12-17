@@ -143,13 +143,13 @@ export const ProductoProveedoresDialog: React.FC<ProductoProveedoresDialogProps>
             <TableBody>
               {vinculos.map((v) => (
                 <TableRow key={v.id}>
-                  <TableCell className="font-medium text-foreground">{v.proveedorNombre ?? '—'}</TableCell>
-                  <TableCell className="text-xs">{v.codigoProveedor ?? '—'}</TableCell>
-                  <TableCell className="text-right text-xs">{v.leadTimeDias} día(s)</TableCell>
-                  <TableCell className="text-right text-xs">
+                  <TableCell primary className="font-medium text-foreground">{v.proveedorNombre ?? '—'}</TableCell>
+                  <TableCell secondary label="Código" className="text-xs">{v.codigoProveedor ?? '—'}</TableCell>
+                  <TableCell label="Lead time" className="text-right text-xs">{v.leadTimeDias} día(s)</TableCell>
+                  <TableCell label="Costo compra" className="text-right text-xs">
                     {v.costoCompra != null ? formatCurrency(v.costoCompra) : '—'}
                   </TableCell>
-                  <TableCell className="text-right text-xs">{v.loteMinimo}</TableCell>
+                  <TableCell secondary label="Lote mín." className="text-right text-xs">{v.loteMinimo}</TableCell>
                   <TableCell>
                     {v.esPrincipal && (
                       <Badge variant="success" className="gap-1">

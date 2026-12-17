@@ -11,7 +11,7 @@ export const AdminRoute: React.FC<{ children?: React.ReactNode }> = ({ children 
 
   if (usuario?.rol !== 'administrador') {
     return (
-      <div className="flex h-screen w-screen items-center justify-center p-4">
+      <div className="flex h-screen w-full items-center justify-center p-4">
         <div className="max-w-md rounded-lg border border-destructive/20 bg-destructive/5 p-6 text-center">
           <AlertCircle className="mx-auto h-12 w-12 text-destructive mb-3" />
           <h2 className="text-lg font-semibold text-foreground">Acceso Restringido</h2>

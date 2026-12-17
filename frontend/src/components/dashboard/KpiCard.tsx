@@ -28,7 +28,7 @@ export interface KpiCardProps {
 export const KpiCard: React.FC<KpiCardProps> = ({ titulo, valor, icono: Icon, descripcion, tono = 'primary' }) => {
   return (
     <Card>
-      <CardContent className="flex items-start gap-3 pt-6">
+      <CardContent className="flex flex-col items-start gap-2 p-3 pt-3 sm:flex-row sm:gap-3 sm:p-6 sm:pt-6">
         <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-lg', TONO_ICONO[tono])}>
           <Icon className="h-5 w-5" aria-hidden="true" />
         </div>

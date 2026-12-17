@@ -191,16 +191,16 @@ export const AbcPage: React.FC = () => {
                   <TableBody>
                     {filas.map((fila) => (
                       <TableRow key={fila.productoId}>
-                        <TableCell>
+                        <TableCell label="Clase">
                           <ClaseAbcBadge categoria={fila.categoria} />
                         </TableCell>
-                        <TableCell>
+                        <TableCell primary>
                           <div className="font-medium text-foreground">{fila.nombre}</div>
                           {fila.sku && <div className="text-xs text-muted-foreground">SKU {fila.sku}</div>}
                         </TableCell>
-                        <TableCell className="text-right text-xs">{formatCurrency(fila.valorConsumoAnual)}</TableCell>
-                        <TableCell className="text-right text-xs">{formatearPct(fila.porcentajeValor)}</TableCell>
-                        <TableCell className="text-right text-xs font-semibold">{formatearPct(fila.porcentajeAcumulado)}</TableCell>
+                        <TableCell label="Valor anual" className="text-right text-xs">{formatCurrency(fila.valorConsumoAnual)}</TableCell>
+                        <TableCell secondary label="% del valor" className="text-right text-xs">{formatearPct(fila.porcentajeValor)}</TableCell>
+                        <TableCell secondary label="% acumulado" className="text-right text-xs font-semibold">{formatearPct(fila.porcentajeAcumulado)}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

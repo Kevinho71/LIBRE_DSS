@@ -26,7 +26,7 @@ export const MinMaxAlertasCard: React.FC = () => {
 
   return (
     <Card>
-      <CardHeader className="flex-row items-start justify-between space-y-0 pb-3">
+      <CardHeader className="flex-col gap-3 space-y-0 pb-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <CardTitle className="flex items-center gap-2 text-base">
             <Gauge className="h-4 w-4 text-primary" />
@@ -78,21 +78,21 @@ export const MinMaxAlertasCard: React.FC = () => {
               <TableBody>
                 {alertas.map((a) => (
                   <TableRow key={a.productoId}>
-                    <TableCell>
+                    <TableCell primary>
                       <div className="font-medium text-foreground">{a.nombre}</div>
                       {a.sku && <div className="text-xs text-muted-foreground">SKU {a.sku}</div>}
                     </TableCell>
-                    <TableCell>
+                    <TableCell secondary label="Fase">
                       <FaseArranqueBadge fase={a.faseArranque} />
                     </TableCell>
-                    <TableCell>
+                    <TableCell label="Alerta">
                       <Badge variant={a.tipo === 'bajo_minimo' ? 'destructive' : 'secondary'}>{ETIQUETA_TIPO[a.tipo]}</Badge>
                     </TableCell>
-                    <TableCell className="text-right text-xs">{fmt(a.stockActual)}</TableCell>
-                    <TableCell className="text-right text-xs">
+                    <TableCell label="Stock" className="text-right text-xs">{fmt(a.stockActual)}</TableCell>
+                    <TableCell secondary label="Mín. / Máx." className="text-right text-xs">
                       {fmt(a.stockMinimoManual)} / {fmt(a.stockMaximoManual)}
                     </TableCell>
-                    <TableCell className="text-right text-sm font-bold text-foreground">{fmt(a.cantidadSugerida)}</TableCell>
+                    <TableCell label="Sugerido" className="text-right text-sm font-bold text-foreground">{fmt(a.cantidadSugerida)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

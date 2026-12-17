@@ -174,7 +174,7 @@ export const KardexPage: React.FC = () => {
               <option value="credito_pagado">Crédito pagado</option>
             </Select>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="kardex-desde">Desde</Label>
               <Input
@@ -253,22 +253,22 @@ export const KardexPage: React.FC = () => {
               <TableBody>
                 {items.map((item) => (
                   <TableRow key={item.id}>
-                    <TableCell className="whitespace-nowrap text-xs">{formatDate(item.fechaEvento)}</TableCell>
-                    <TableCell>
+                    <TableCell label="Fecha" className="whitespace-nowrap text-xs">{formatDate(item.fechaEvento)}</TableCell>
+                    <TableCell primary>
                       <div className="font-medium text-foreground">{item.producto?.nombre ?? item.productoId.slice(0, 8)}</div>
                       {item.producto?.sku && (
                         <div className="text-xs text-muted-foreground">SKU {item.producto.sku}</div>
                       )}
                     </TableCell>
-                    <TableCell>
+                    <TableCell label="Tipo">
                       <TipoTransaccionBadge tipo={item.tipo} />
                     </TableCell>
-                    <TableCell className="text-right font-medium">{item.cantidad}</TableCell>
-                    <TableCell className="text-right text-xs">{formatCurrency(item.costoUnitarioHistorico)}</TableCell>
-                    <TableCell className="text-right text-xs">
+                    <TableCell label="Cantidad" className="text-right font-medium">{item.cantidad}</TableCell>
+                    <TableCell secondary label="Costo unit." className="text-right text-xs">{formatCurrency(item.costoUnitarioHistorico)}</TableCell>
+                    <TableCell secondary label="Precio venta" className="text-right text-xs">
                       {item.precioVentaHistorico != null ? formatCurrency(item.precioVentaHistorico) : '—'}
                     </TableCell>
-                    <TableCell>
+                    <TableCell label="Pago">
                       <EstadoPagoBadge estado={item.estadoPago} />
                     </TableCell>
                     <TableCell>
@@ -369,12 +369,12 @@ export const KardexPage: React.FC = () => {
             <TableBody>
               {(notaQuery.data?.items ?? []).map((item) => (
                 <TableRow key={item.id}>
-                  <TableCell>
+                  <TableCell primary>
                     <div className="font-medium text-foreground">{item.producto?.nombre ?? item.productoId.slice(0, 8)}</div>
                     <div className="text-xs text-muted-foreground">{labelEstadoPago(item.estadoPago)}</div>
                   </TableCell>
-                  <TableCell className="text-right">{item.cantidad}</TableCell>
-                  <TableCell className="text-right text-xs">
+                  <TableCell label="Cantidad" className="text-right">{item.cantidad}</TableCell>
+                  <TableCell label="Precio" className="text-right text-xs">
                     {item.precioVentaHistorico != null ? formatCurrency(item.precioVentaHistorico) : '—'}
                   </TableCell>
                 </TableRow>
