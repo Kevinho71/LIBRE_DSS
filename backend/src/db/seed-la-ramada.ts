@@ -293,7 +293,7 @@ async function main() {
   }
 
   // Recalcula ABC, EOQ/ROP y sistemas P/Q con el motor real para que el dashboard tenga datos.
-  const { dssService } = await import('../modules/dss/dss.service');
+  const { dssService } = await import('../modules/dss/dss.service.js');
   const crypto = await import('crypto');
   for (const r of resumen) {
     const jobId = crypto.randomUUID();
