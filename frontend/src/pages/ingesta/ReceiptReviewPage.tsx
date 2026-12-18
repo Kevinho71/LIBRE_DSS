@@ -34,6 +34,7 @@ import { productosApi } from '@/api/productos.api';
 import { ApiError } from '@/api/client';
 import { comprimirImagen, esImagenValida, MAX_TAMANO_ENTRADA_BYTES, type FotoComprimida } from '@/lib/imageCompression';
 import { generarUuid } from '@/lib/idempotency';
+import { precioReciboDifiere } from '@/lib/preciosIngesta';
 import { useAuth } from '@/context/AuthContext';
 import { formatCurrency, hoyISO } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -71,6 +72,8 @@ interface FilaIngesta {
   cantidad: string;
   precioVenta: string;
   nuevo: ProductoNuevoDraft | null;
+  /** Si el precio del recibo difiere del catálogo: `nuevo` actualiza el catálogo, `actual` conserva sus precios. */
+  decisionPrecio: 'nuevo' | 'actual' | null;
 }
 
 function productoDesdeItem(item: ItemMatcheado): ProductoBusqueda | null {
@@ -101,16 +104,25 @@ function filaDesdeItem(item: ItemMatcheado): FilaIngesta {
     cantidad: item.cantidad ? String(item.cantidad) : '',
     precioVenta: item.precioUnitario != null && item.precioUnitario > 0 ? String(item.precioUnitario) : '',
     nuevo: null,
+    decisionPrecio: null,
   };
 }
 
 /** Una fila está resuelta si tiene coincidencia confiable, producto elegido a mano o alta de producto nuevo. */
 function esResuelta(fila: FilaIngesta): boolean {
   if (fila.nuevo) return true;
+  if (diferenciaPrecio(fila) !== null && fila.decisionPrecio === null) return false;
   return Boolean(fila.producto) && (fila.similitud == null || fila.similitud >= UMBRAL_COINCIDENCIA);
 }
 
+/** Precio del recibo si no coincide con el del catálogo del producto asignado (null si no hay diferencia). */
+function diferenciaPrecio(fila: FilaIngesta): number | null {
+  if (fila.nuevo || !fila.producto) return null;
+  return precioReciboDifiere(fila.precioVenta, fila.producto.precioVenta);
+}
+
 function precioEfectivo(fila: FilaIngesta): number | null {
+  if (fila.decisionPrecio === 'actual' && fila.producto) return fila.producto.precioVenta;
   if (fila.precioVenta.trim() !== '') {
     const n = Number(fila.precioVenta);
     return Number.isFinite(n) ? n : null;
@@ -291,6 +303,7 @@ export const ReceiptReviewPage: React.FC = () => {
         cantidad: '1',
         precioVenta: '',
         nuevo: null,
+        decisionPrecio: null,
       },
     ]);
     setAbiertoKey(key);
@@ -322,7 +335,7 @@ export const ReceiptReviewPage: React.FC = () => {
     }
 
     // Cada entrada conserva la fila de origen para completar el productoId de los productos nuevos.
-    const pendientes: { fila: FilaIngesta; cantidad: number; precio?: number }[] = [];
+    const pendientes: { fila: FilaIngesta; cantidad: number; precio?: number; cambiarCatalogo?: boolean }[] = [];
     let primerProblema: string | null = null;
     const marcar = (mensaje: string, key: string) => {
       nuevosErrores.push(mensaje);
@@ -373,6 +386,22 @@ export const ReceiptReviewPage: React.FC = () => {
           return;
         }
       }
+      if (!fila.nuevo && diferenciaPrecio(fila) !== null) {
+        if (fila.decisionPrecio === null) {
+          marcar(
+            `Ítem ${indice + 1}: el precio del recibo no coincide con tu catálogo. Elige si cambias tus precios o usas los actuales.`,
+            fila.key,
+          );
+          return;
+        }
+        if (fila.decisionPrecio === 'actual') {
+          // Se vende al precio vigente del catálogo: el backend lo toma al no recibir precio.
+          pendientes.push({ fila, cantidad });
+          return;
+        }
+        pendientes.push({ fila, cantidad, precio, cambiarCatalogo: true });
+        return;
+      }
       pendientes.push({ fila, cantidad, ...(precio !== undefined ? { precio } : {}) });
     });
 
@@ -391,8 +420,14 @@ export const ReceiptReviewPage: React.FC = () => {
     setCreandoProductos(true);
     try {
       const items: { productoId: string; cantidad: number; precioVenta?: number }[] = [];
-      for (const { fila, cantidad, precio } of pendientes) {
+      for (const { fila, cantidad, precio, cambiarCatalogo } of pendientes) {
         let productoId = fila.producto?.id;
+        if (cambiarCatalogo && productoId && precio !== undefined && fila.producto) {
+          // El comerciante eligió quedarse con los precios del recibo: se actualiza su catálogo antes de vender.
+          await productosApi.actualizarParametros(productoId, { precioVenta: precio });
+          actualizarFila(fila.key, { producto: { ...fila.producto, precioVenta: precio } });
+          void queryClient.invalidateQueries({ queryKey: ['productos'] });
+        }
         if (!productoId && fila.nuevo) {
           const creado = await productosApi.crear({
             nombre: fila.nuevo.nombre.trim(),
@@ -413,7 +448,13 @@ export const ReceiptReviewPage: React.FC = () => {
             factorConversion: creado.factorConversion,
             unidadCompra: creado.unidadCompra,
           };
-          actualizarFila(fila.key, { producto: asignado, nuevo: null, similitud: null, sugeridoNombre: null });
+          actualizarFila(fila.key, {
+            producto: asignado,
+            nuevo: null,
+            similitud: null,
+            sugeridoNombre: null,
+            decisionPrecio: null,
+          });
           void queryClient.invalidateQueries({ queryKey: ['productos'] });
         }
         items.push({ productoId: productoId!, cantidad, ...(precio !== undefined ? { precioVenta: precio } : {}) });
@@ -630,6 +671,12 @@ export const ReceiptReviewPage: React.FC = () => {
                         {fila.nuevo ? ' · Producto nuevo' : ''}
                       </p>
                       <p className="truncate text-sm font-medium text-foreground">{nombreMostrado}</p>
+                      {!abierta && diferenciaPrecio(fila) !== null && fila.decisionPrecio === null && (
+                        <p className="flex items-center gap-1 text-xs font-medium text-amber-700">
+                          <AlertTriangle className="h-3 w-3" />
+                          Precio distinto al de tu catálogo
+                        </p>
+                      )}
                       {!abierta && (
                         <p className="text-xs text-muted-foreground">
                           {fila.cantidad || '0'} × {precio != null ? formatCurrency(precio) : '—'}
@@ -687,7 +734,7 @@ export const ReceiptReviewPage: React.FC = () => {
                             id={`ingesta-producto-${fila.key}`}
                             value={fila.producto}
                             onChange={(producto) =>
-                              aplicarYAvanzar(fila.key, { producto, nuevo: null, similitud: null })
+                              aplicarYAvanzar(fila.key, { producto, nuevo: null, similitud: null, decisionPrecio: null })
                             }
                             detalleSeleccion={
                               fila.sugeridoNombre && fila.similitud != null
@@ -699,7 +746,7 @@ export const ReceiptReviewPage: React.FC = () => {
                             <Sugerencias
                               descripcion={fila.descripcion}
                               onElegir={(producto) =>
-                                aplicarYAvanzar(fila.key, { producto, nuevo: null, similitud: null })
+                                aplicarYAvanzar(fila.key, { producto, nuevo: null, similitud: null, decisionPrecio: null })
                               }
                             />
                           )}
@@ -737,10 +784,44 @@ export const ReceiptReviewPage: React.FC = () => {
                             step="0.01"
                             value={fila.precioVenta}
                             placeholder={fila.producto && fila.producto.precioVenta > 0 ? `Catálogo: ${fila.producto.precioVenta}` : undefined}
-                            onChange={(e) => actualizarFila(fila.key, { precioVenta: e.target.value })}
+                            onChange={(e) => actualizarFila(fila.key, { precioVenta: e.target.value, decisionPrecio: null })}
                           />
                         </div>
                       </div>
+
+                      {diferenciaPrecio(fila) !== null && fila.producto && (
+                        <Alert variant="warning">
+                          <AlertTriangle className="h-4 w-4" />
+                          <AlertTitle>Los precios de la venta no coinciden con los de tu catálogo</AlertTitle>
+                          <AlertDescription className="space-y-2">
+                            <p>
+                              El recibo dice {formatCurrency(diferenciaPrecio(fila) ?? 0)} y en tu catálogo «
+                              {fila.producto.nombre}» cuesta {formatCurrency(fila.producto.precioVenta)}. ¿Quieres cambiar
+                              tus precios con los nuevos o usar los precios actuales?
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant={fila.decisionPrecio === 'nuevo' ? 'default' : 'outline'}
+                                aria-pressed={fila.decisionPrecio === 'nuevo'}
+                                onClick={() => actualizarFila(fila.key, { decisionPrecio: 'nuevo' })}
+                              >
+                                Cambiar mis precios con los nuevos
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant={fila.decisionPrecio === 'actual' ? 'default' : 'outline'}
+                                aria-pressed={fila.decisionPrecio === 'actual'}
+                                onClick={() => actualizarFila(fila.key, { decisionPrecio: 'actual' })}
+                              >
+                                Usar los precios actuales
+                              </Button>
+                            </div>
+                          </AlertDescription>
+                        </Alert>
+                      )}
 
                       <div className="flex justify-end">
                         <Button
