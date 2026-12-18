@@ -79,8 +79,9 @@ function productoDesdeItem(item: ItemMatcheado): ProductoBusqueda | null {
     id: item.productoId,
     sku: item.sku,
     nombre: item.nombreProducto ?? item.descripcion,
-    precioVenta: item.precioUnitario ?? 0,
-    costoUnitario: 0,
+    // Precio vigente del catálogo: es el que se usa si el recibo no trae precio.
+    precioVenta: item.precioCatalogo ?? 0,
+    costoUnitario: item.costoCatalogo ?? 0,
     stockActual: 0,
     unidadMedida: '',
     factorConversion: 1,
@@ -98,7 +99,7 @@ function filaDesdeItem(item: ItemMatcheado): FilaIngesta {
     similitud: item.similitud,
     producto: productoDesdeItem(item),
     cantidad: item.cantidad ? String(item.cantidad) : '',
-    precioVenta: item.precioUnitario != null ? String(item.precioUnitario) : '',
+    precioVenta: item.precioUnitario != null && item.precioUnitario > 0 ? String(item.precioUnitario) : '',
     nuevo: null,
   };
 }
@@ -726,7 +727,7 @@ export const ReceiptReviewPage: React.FC = () => {
                         </div>
                         <div className="space-y-1.5">
                           <Label htmlFor={`ingesta-precio-${fila.key}`}>
-                            {fila.nuevo ? 'Precio de venta (Bs) *' : 'Precio de venta (opcional)'}
+                            {fila.nuevo ? 'Precio de venta (Bs) *' : 'Precio de venta (vacío = precio del catálogo)'}
                           </Label>
                           <Input
                             id={`ingesta-precio-${fila.key}`}
@@ -735,6 +736,7 @@ export const ReceiptReviewPage: React.FC = () => {
                             min="0"
                             step="0.01"
                             value={fila.precioVenta}
+                            placeholder={fila.producto && fila.producto.precioVenta > 0 ? `Catálogo: ${fila.producto.precioVenta}` : undefined}
                             onChange={(e) => actualizarFila(fila.key, { precioVenta: e.target.value })}
                           />
                         </div>

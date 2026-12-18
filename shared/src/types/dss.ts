@@ -90,6 +90,9 @@ export interface ItemMatcheado {
   precioUnitario: number | null;
   /** Solo en la lectura de inventario: costo de compra unitario si es visible. */
   costoUnitario?: number | null;
+  /** Precio de venta y costo actuales del producto del catálogo con el que coincidió. */
+  precioCatalogo?: number | null;
+  costoCatalogo?: number | null;
   productoId: string | null;
   nombreProducto: string | null;
   sku: string | null;

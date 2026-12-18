@@ -17,6 +17,9 @@ export interface ItemMatcheado {
   cantidad: number;
   precioUnitario: number | null;
   costoUnitario?: number | null;
+  /** Precio de venta y costo actuales del producto del catálogo con el que coincidió (null si no hay coincidencia). */
+  precioCatalogo?: number | null;
+  costoCatalogo?: number | null;
   productoId: string | null;
   nombreProducto: string | null;
   sku: string | null;

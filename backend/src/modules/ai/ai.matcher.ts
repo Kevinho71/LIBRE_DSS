@@ -7,6 +7,9 @@ export interface Coincidencia {
   nombre: string;
   sku: string | null;
   similitud: number;
+  /** Precio de venta y costo actuales del producto en el catálogo. */
+  precioVenta: number;
+  costoUnitario: number;
 }
 
 const UMBRAL_SIMILITUD = 0.3;
@@ -24,6 +27,8 @@ export const aiMatcher = {
         productoId: productos.id,
         nombre: productos.nombre,
         sku: productos.sku,
+        precioVenta: productos.precioVenta,
+        costoUnitario: productos.costoUnitario,
         similitud,
       })
       .from(productos)
@@ -35,6 +40,8 @@ export const aiMatcher = {
       productoId: r.productoId,
       nombre: r.nombre,
       sku: r.sku,
+      precioVenta: Number(r.precioVenta),
+      costoUnitario: Number(r.costoUnitario),
       similitud: Number(r.similitud),
     }));
   },

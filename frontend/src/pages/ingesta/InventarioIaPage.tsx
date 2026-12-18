@@ -45,6 +45,31 @@ interface FilaInventario {
   stock: string;
   /** Nombre del producto del catálogo con el que coincidió: si existe, no se vuelve a registrar. */
   existente: string | null;
+  /** Producto del catálogo con el que coincidió, y sus precios actuales (para detectar diferencias). */
+  productoId: string | null;
+  precioCatalogo: number | null;
+  costoCatalogo: number | null;
+  /** Qué hacer si los precios leídos difieren de los del catálogo: aplicar los nuevos o conservar los actuales. */
+  decision: 'nuevo' | 'antiguo' | null;
+}
+
+const TOLERANCIA_PRECIO = 0.005;
+
+/** Compara lo leído en la foto con el catálogo, solo para productos que ya existen. */
+function diferenciasDe(fila: FilaInventario): { precio: boolean; costo: boolean } {
+  if (fila.existente === null || fila.productoId === null) return { precio: false, costo: false };
+  const precio = Number(fila.precioVenta);
+  const costo = Number(fila.costo);
+  return {
+    precio: precio > 0 && fila.precioCatalogo != null && Math.abs(precio - fila.precioCatalogo) > TOLERANCIA_PRECIO,
+    costo: costo > 0 && fila.costoCatalogo != null && Math.abs(costo - fila.costoCatalogo) > TOLERANCIA_PRECIO,
+  };
+}
+
+function textoDiferencia(dif: { precio: boolean; costo: boolean }): string {
+  if (dif.precio && dif.costo) return 'El precio de venta y el costo unitario no son iguales a los actuales del inventario.';
+  if (dif.precio) return 'El precio de venta no es igual al actual del inventario.';
+  return 'El costo unitario no es igual al actual del inventario.';
 }
 
 function filaDesdeItem(item: ItemMatcheado): FilaInventario {
@@ -57,6 +82,10 @@ function filaDesdeItem(item: ItemMatcheado): FilaInventario {
     costo: item.costoUnitario != null ? String(item.costoUnitario) : '',
     stock: item.cantidad ? String(item.cantidad) : '',
     existente: coincide ? item.nombreProducto ?? item.descripcion : null,
+    productoId: coincide ? item.productoId : null,
+    precioCatalogo: coincide ? item.precioCatalogo ?? null : null,
+    costoCatalogo: coincide ? item.costoCatalogo ?? null : null,
+    decision: null,
   };
 }
 
@@ -69,7 +98,13 @@ function problemaDe(fila: FilaInventario): string | null {
   return null;
 }
 
-const esResuelta = (fila: FilaInventario) => fila.existente !== null || problemaDe(fila) === null;
+const esResuelta = (fila: FilaInventario) => {
+  if (fila.existente !== null) {
+    const dif = diferenciasDe(fila);
+    return !(dif.precio || dif.costo) || fila.decision !== null;
+  }
+  return problemaDe(fila) === null;
+};
 
 /**
  * Escaneo de inventario con IA: fotografía una lista de productos y regístralos en el catálogo con su
@@ -84,6 +119,7 @@ export const InventarioIaPage: React.FC = () => {
   const [errores, setErrores] = useState<string[]>([]);
   const [creando, setCreando] = useState(false);
   const [creados, setCreados] = useState(0);
+  const [actualizados, setActualizados] = useState(0);
   const [fotoAbierta, setFotoAbierta] = useState(false);
 
   const captura = useCapturaImagen('inventario', (resultado) => {
@@ -99,6 +135,10 @@ export const InventarioIaPage: React.FC = () => {
 
   const porRegistrar = useMemo(() => filas.filter((f) => f.existente === null).length, [filas]);
   const yaExisten = filas.length - porRegistrar;
+  const conDiferencias = useMemo(
+    () => filas.filter((f) => { const d = diferenciasDe(f); return d.precio || d.costo; }).length,
+    [filas]
+  );
 
   const actualizar = (key: string, patch: Partial<FilaInventario>) =>
     setFilas((prev) => prev.map((f) => (f.key === key ? { ...f, ...patch } : f)));
@@ -120,7 +160,19 @@ export const InventarioIaPage: React.FC = () => {
     const key = generarUuid();
     setFilas((prev) => [
       ...prev,
-      { key, descripcion: '', nombre: '', precioVenta: '', costo: '', stock: '1', existente: null },
+      {
+        key,
+        descripcion: '',
+        nombre: '',
+        precioVenta: '',
+        costo: '',
+        stock: '1',
+        existente: null,
+        productoId: null,
+        precioCatalogo: null,
+        costoCatalogo: null,
+        decision: null,
+      },
     ]);
     setAbiertoKey(key);
   };
@@ -131,6 +183,7 @@ export const InventarioIaPage: React.FC = () => {
     setAbiertoKey(null);
     setErrores([]);
     setCreados(0);
+    setActualizados(0);
     setFotoAbierta(false);
     setFase('captura');
   };
@@ -139,9 +192,24 @@ export const InventarioIaPage: React.FC = () => {
     const nuevosErrores: string[] = [];
     let primerProblema: string | null = null;
     const pendientes: FilaInventario[] = [];
+    const aActualizar: { fila: FilaInventario; precioVenta?: number; costoUnitario?: number }[] = [];
 
     filas.forEach((fila, indice) => {
-      if (fila.existente !== null) return;
+      if (fila.existente !== null) {
+        const dif = diferenciasDe(fila);
+        if (!dif.precio && !dif.costo) return;
+        if (fila.decision === null) {
+          nuevosErrores.push(`Producto ${indice + 1}: elige si usas los precios nuevos o los actuales del inventario.`);
+          primerProblema ??= fila.key;
+        } else if (fila.decision === 'nuevo' && fila.productoId) {
+          aActualizar.push({
+            fila,
+            ...(dif.precio ? { precioVenta: Number(fila.precioVenta) } : {}),
+            ...(dif.costo ? { costoUnitario: Number(fila.costo) } : {}),
+          });
+        }
+        return;
+      }
       const vacia = fila.nombre.trim() === '' && fila.costo.trim() === '' && fila.precioVenta.trim() === '';
       if (vacia) return;
       const problema = problemaDe(fila);
@@ -153,8 +221,8 @@ export const InventarioIaPage: React.FC = () => {
       pendientes.push(fila);
     });
 
-    if (pendientes.length === 0 && nuevosErrores.length === 0) {
-      nuevosErrores.push('No hay productos nuevos para registrar.');
+    if (pendientes.length === 0 && aActualizar.length === 0 && nuevosErrores.length === 0) {
+      nuevosErrores.push('No hay productos nuevos para registrar ni precios para actualizar.');
     }
     setErrores(nuevosErrores);
     if (nuevosErrores.length > 0) {
@@ -175,6 +243,15 @@ export const InventarioIaPage: React.FC = () => {
         // Se marca como existente apenas se crea: si algo falla más adelante, reintentar no lo duplica.
         actualizar(fila.key, { existente: creado.nombre });
         setCreados((n) => n + 1);
+      }
+      for (const { fila, precioVenta, costoUnitario } of aActualizar) {
+        await productosApi.actualizarParametros(fila.productoId!, {
+          ...(precioVenta !== undefined ? { precioVenta } : {}),
+          ...(costoUnitario !== undefined ? { costoUnitario } : {}),
+        });
+        // Ya aplicado: si algo falla después, reintentar no vuelve a tocar este producto.
+        actualizar(fila.key, { decision: 'antiguo' });
+        setActualizados((n) => n + 1);
       }
       void queryClient.invalidateQueries({ queryKey: ['productos'] });
       setFase('listo');
@@ -208,7 +285,8 @@ export const InventarioIaPage: React.FC = () => {
           <CheckCircle2 className="h-5 w-5" />
           <AlertTitle>Inventario registrado</AlertTitle>
           <AlertDescription>
-            Se registraron {creados} producto(s) nuevo(s) en el catálogo, sin ninguna venta.
+            Se registraron {creados} producto(s) nuevo(s) en el catálogo y se actualizaron los precios de {actualizados}{' '}
+            producto(s) existente(s), sin ninguna venta.
           </AlertDescription>
         </Alert>
         <div className="flex flex-wrap gap-2">
@@ -269,7 +347,8 @@ export const InventarioIaPage: React.FC = () => {
             Revisión del inventario
           </p>
           <p className="text-xs text-muted-foreground">
-            {porRegistrar} por registrar · {yaExisten} ya existen en el catálogo.
+            {porRegistrar} por registrar · {yaExisten} ya existen en el catálogo
+            {conDiferencias > 0 ? ` · ${conDiferencias} con precios distintos` : ''}.
           </p>
           {captura.previewUrl && (
             <button
@@ -309,6 +388,24 @@ export const InventarioIaPage: React.FC = () => {
                     {fila.existente !== null ? ' · Ya existe' : ''}
                   </p>
                   <p className="truncate text-sm font-medium text-foreground">{fila.existente ?? (fila.nombre || 'Producto sin nombre')}</p>
+                  {fila.existente !== null && (() => {
+                    const dif = diferenciasDe(fila);
+                    if (!dif.precio && !dif.costo) return null;
+                    return (
+                      <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-amber-700">
+                        <AlertTriangle className="h-3 w-3" />
+                        {fila.decision === 'nuevo'
+                          ? 'Se actualizarán los precios'
+                          : fila.decision === 'antiguo'
+                            ? 'Se conservan los precios actuales'
+                            : dif.precio && dif.costo
+                              ? 'Precio y costo distintos al inventario'
+                              : dif.precio
+                                ? 'Precio distinto al inventario'
+                                : 'Costo distinto al inventario'}
+                      </p>
+                    );
+                  })()}
                   {!abierta && fila.existente === null && (
                     <p className="text-xs text-muted-foreground">
                       Stock {fila.stock || '—'} · Costo {costo > 0 ? formatCurrency(costo) : '—'} · Precio{' '}
@@ -334,11 +431,58 @@ export const InventarioIaPage: React.FC = () => {
                       <p className="text-sm text-muted-foreground">
                         Ya está en el catálogo como «{fila.existente}». No se vuelve a registrar.
                       </p>
+                      {(() => {
+                        const dif = diferenciasDe(fila);
+                        if (!dif.precio && !dif.costo) return null;
+                        return (
+                          <Alert variant="warning">
+                            <AlertTriangle className="h-4 w-4" />
+                            <AlertTitle>Precios distintos a los del inventario</AlertTitle>
+                            <AlertDescription className="space-y-2">
+                              <p>{textoDiferencia(dif)}</p>
+                              <ul className="space-y-0.5 text-xs">
+                                {dif.precio && (
+                                  <li>
+                                    Precio de venta: nuevo {formatCurrency(Number(fila.precioVenta))} · actual{' '}
+                                    {formatCurrency(fila.precioCatalogo ?? 0)}
+                                  </li>
+                                )}
+                                {dif.costo && (
+                                  <li>
+                                    Costo unitario: nuevo {formatCurrency(Number(fila.costo))} · actual{' '}
+                                    {formatCurrency(fila.costoCatalogo ?? 0)}
+                                  </li>
+                                )}
+                              </ul>
+                              <div className="flex flex-wrap gap-2">
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant={fila.decision === 'nuevo' ? 'default' : 'outline'}
+                                  aria-pressed={fila.decision === 'nuevo'}
+                                  onClick={() => actualizar(fila.key, { decision: 'nuevo' })}
+                                >
+                                  Usar precio nuevo
+                                </Button>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant={fila.decision === 'antiguo' ? 'default' : 'outline'}
+                                  aria-pressed={fila.decision === 'antiguo'}
+                                  onClick={() => actualizar(fila.key, { decision: 'antiguo' })}
+                                >
+                                  Usar precios antiguos
+                                </Button>
+                              </div>
+                            </AlertDescription>
+                          </Alert>
+                        );
+                      })()}
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => actualizar(fila.key, { existente: null })}
+                        onClick={() => actualizar(fila.key, { existente: null, productoId: null, decision: null })}
                       >
                         No es ese: registrarlo como nuevo
                       </Button>

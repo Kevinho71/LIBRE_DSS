@@ -52,6 +52,9 @@ describe.runIf(isDatabaseConfigured)('Ingesta IA — Integración (LIB-31 / LIB-
     expect(r.items).toHaveLength(1);
     expect(r.items[0].productoId).toBe(productoId);
     expect(r.items[0].similitud).toBeGreaterThan(0.3);
+    // Precios vigentes del catálogo, para que la UI detecte diferencias y complete precios faltantes.
+    expect(r.items[0].precioCatalogo).toBe(180);
+    expect(r.items[0].costoCatalogo).toBe(120);
 
     ingestaId = r.ingestaId;
   });
@@ -91,6 +94,26 @@ describe.runIf(isDatabaseConfigured)('Ingesta IA — Integración (LIB-31 / LIB-
       .where(eq(transacciones.empresaId, empresaId));
 
     expect(trx).toHaveLength(1);
+  });
+
+  it('usa el precio de venta del catálogo cuando la confirmación no trae precio', async () => {
+    const extraida = await aiService.extraerIngesta(empresaId, { s3Key: 'recibos/test-sin-precio.jpg' });
+
+    await aiService.confirmarIngesta(empresaId, extraida.ingestaId, {
+      fechaEvento: '2026-10-02',
+      items: [
+        { productoId, cantidad: 1 },
+        { productoId, cantidad: 1, precioVenta: 0 },
+      ],
+    });
+
+    const trx = await db
+      .select()
+      .from(transacciones)
+      .where(and(eq(transacciones.empresaId, empresaId), eq(transacciones.fechaEvento, '2026-10-02')));
+
+    expect(trx).toHaveLength(2);
+    expect(trx.map((t) => Number(t.precioVentaHistorico))).toEqual([180, 180]);
   });
 
   afterAll(async () => {

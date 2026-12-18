@@ -26,8 +26,11 @@ export const aiService = {
         return {
           descripcion: item.descripcion,
           cantidad: item.cantidad,
-          precioUnitario: item.precioUnitario ?? null,
+          // Un precio 0 o ausente se trata como "no leído": la venta usará el precio del catálogo.
+          precioUnitario: item.precioUnitario != null && item.precioUnitario > 0 ? item.precioUnitario : null,
           ...(modo === 'inventario' ? { costoUnitario: item.costoUnitario ?? null } : {}),
+          precioCatalogo: mejor?.precioVenta ?? null,
+          costoCatalogo: mejor?.costoUnitario ?? null,
           productoId: mejor?.productoId ?? null,
           nombreProducto: mejor?.nombre ?? null,
           sku: mejor?.sku ?? null,

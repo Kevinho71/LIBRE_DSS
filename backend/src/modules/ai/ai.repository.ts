@@ -76,9 +76,13 @@ export const aiRepository = {
         .where(and(eq(productos.empresaId, empresaId), inArray(productos.id, productoIds)));
 
       const costoMap = new Map(prods.map((p) => [p.id, Number(p.costoUnitario)]));
+      const precioMap = new Map(prods.map((p) => [p.id, Number(p.precioVenta)]));
 
       for (const [idx, item] of items.entries()) {
         const costoHistorico = costoMap.get(item.productoId) ?? 0;
+        // Sin precio en el recibo (o en 0), la venta toma el precio de venta vigente del catálogo.
+        const precioVenta =
+          item.precioVenta != null && item.precioVenta > 0 ? item.precioVenta : precioMap.get(item.productoId) ?? null;
         await tx
           .insert(transacciones)
           .values({
@@ -87,7 +91,7 @@ export const aiRepository = {
             tipo: 'venta',
             cantidad: String(item.cantidad),
             costoUnitarioHistorico: String(costoHistorico),
-            precioVentaHistorico: item.precioVenta != null ? String(item.precioVenta) : null,
+            precioVentaHistorico: precioVenta != null ? String(precioVenta) : null,
             motivo: 'Ingesta asistida por IA',
             estadoPago: 'contado',
             llaveIdempotencia: `${ingestaId}:${idx}`,
