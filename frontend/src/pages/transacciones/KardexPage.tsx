@@ -7,16 +7,14 @@ import {
   CheckCircle2,
   ClipboardList,
   Eye,
-  Filter,
   Loader2,
   PackagePlus,
   RotateCcw,
   ShoppingCart,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
+import { FiltroFecha } from '@/components/ui/filtro-fecha';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -29,6 +27,7 @@ import { transaccionesApi, type FiltrosTransacciones, type TransaccionItem } fro
 import type { ProductoBusqueda } from '@/api/productos.api';
 import { ApiError } from '@/api/client';
 import { TIPOS_FILTRO, formatCurrency, formatDate, labelEstadoPago } from '@/lib/format';
+import { RANGO_TODO, type RangoFecha } from '@/lib/fechas';
 import { ROUTES } from '@/lib/routes';
 import type { EstadoPagoTransaccion, TipoTransaccion } from '@libredss/shared';
 
@@ -39,8 +38,7 @@ export const KardexPage: React.FC = () => {
 
   const [tipo, setTipo] = useState<TipoTransaccion | ''>('');
   const [estadoPago, setEstadoPago] = useState<EstadoPagoTransaccion | ''>('');
-  const [desde, setDesde] = useState('');
-  const [hasta, setHasta] = useState('');
+  const [rango, setRango] = useState<RangoFecha>(RANGO_TODO);
   const [producto, setProducto] = useState<ProductoBusqueda | null>(null);
   const [page, setPage] = useState(1);
 
@@ -53,8 +51,8 @@ export const KardexPage: React.FC = () => {
     limit: LIMITE,
     ...(tipo ? { tipo } : {}),
     ...(estadoPago ? { estadoPago } : {}),
-    ...(desde ? { desde } : {}),
-    ...(hasta ? { hasta } : {}),
+    ...(rango.desde ? { desde: rango.desde } : {}),
+    ...(rango.hasta ? { hasta: rango.hasta } : {}),
     ...(producto ? { productoId: producto.id } : {}),
   };
 
@@ -66,11 +64,12 @@ export const KardexPage: React.FC = () => {
     enabled: Boolean(notaAbierta),
   });
 
+  const hayFiltros = Boolean(tipo || estadoPago || producto || rango.preset !== 'todo');
+
   const reiniciarFiltros = () => {
     setTipo('');
     setEstadoPago('');
-    setDesde('');
-    setHasta('');
+    setRango(RANGO_TODO);
     setProducto(null);
     setPage(1);
   };
@@ -122,89 +121,62 @@ export const KardexPage: React.FC = () => {
       </div>
 
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base flex items-center gap-2">
-            <Filter className="h-4 w-4" />
-            Filtros
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="space-y-1.5 lg:col-span-3">
-            <Label htmlFor="kardex-producto">Producto</Label>
-            <ProductAutocomplete
-              id="kardex-producto"
-              value={producto}
-              onChange={(p) => {
-                setProducto(p);
+        <CardContent className="space-y-2 p-3 sm:p-4">
+          <div className="flex items-start gap-2">
+            <div className="min-w-0 flex-1">
+              <ProductAutocomplete
+                id="kardex-producto"
+                value={producto}
+                onChange={(p) => {
+                  setProducto(p);
+                  setPage(1);
+                }}
+              />
+            </div>
+            <FiltroFecha
+              value={rango}
+              onChange={(r) => {
+                setRango(r);
                 setPage(1);
               }}
             />
+            {hayFiltros && (
+              <Button type="button" variant="ghost" size="icon" aria-label="Limpiar filtros" onClick={reiniciarFiltros}>
+                <RotateCcw className="h-4 w-4" />
+              </Button>
+            )}
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="kardex-tipo">Tipo</Label>
+          <div className="grid grid-cols-2 gap-2">
             <Select
               id="kardex-tipo"
+              aria-label="Filtrar por tipo"
               value={tipo}
               onChange={(e) => {
                 setTipo(e.target.value as TipoTransaccion | '');
                 setPage(1);
               }}
             >
-              <option value="">Todos</option>
+              <option value="">Tipo: todos</option>
               {TIPOS_FILTRO.map((t) => (
                 <option key={t.value} value={t.value}>
                   {t.label}
                 </option>
               ))}
             </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="kardex-estado">Estado de pago</Label>
             <Select
               id="kardex-estado"
+              aria-label="Filtrar por estado de pago"
               value={estadoPago}
               onChange={(e) => {
                 setEstadoPago(e.target.value as EstadoPagoTransaccion | '');
                 setPage(1);
               }}
             >
-              <option value="">Todos</option>
+              <option value="">Pago: todos</option>
               <option value="contado">Contado</option>
               <option value="credito_pendiente">Crédito pendiente</option>
               <option value="credito_pagado">Crédito pagado</option>
             </Select>
-          </div>
-          <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="kardex-desde">Desde</Label>
-              <Input
-                id="kardex-desde"
-                type="date"
-                value={desde}
-                onChange={(e) => {
-                  setDesde(e.target.value);
-                  setPage(1);
-                }}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="kardex-hasta">Hasta</Label>
-              <Input
-                id="kardex-hasta"
-                type="date"
-                value={hasta}
-                onChange={(e) => {
-                  setHasta(e.target.value);
-                  setPage(1);
-                }}
-              />
-            </div>
-          </div>
-          <div className="flex items-end">
-            <Button type="button" variant="ghost" onClick={reiniciarFiltros}>
-              <RotateCcw className="h-4 w-4" />
-              Limpiar filtros
-            </Button>
           </div>
         </CardContent>
       </Card>

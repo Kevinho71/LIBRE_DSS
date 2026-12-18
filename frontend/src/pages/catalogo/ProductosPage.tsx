@@ -14,8 +14,6 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -139,39 +137,35 @@ export const ProductosPage: React.FC = () => {
       )}
 
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Filtros</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-end">
-          <div className="flex-1 space-y-1.5">
-            <Label htmlFor="catalogo-buscar">Buscar por nombre o SKU</Label>
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="catalogo-buscar"
-                className="pl-9"
-                value={buscar}
-                placeholder="Ej. cemento, CEM-30…"
-                onChange={(e) => {
-                  setBuscar(e.target.value);
-                  setPage(1);
-                }}
-              />
-            </div>
-          </div>
-          <div className="flex items-center gap-2 pb-1">
-            <Checkbox
-              id="catalogo-solo-alertas"
-              checked={soloAlertas}
-              onCheckedChange={(v) => {
-                setSoloAlertas(v === true);
+        <CardContent className="flex items-center gap-2 p-3 sm:p-4">
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input
+              id="catalogo-buscar"
+              aria-label="Buscar por nombre o SKU"
+              className="pl-9"
+              value={buscar}
+              placeholder="Buscar por nombre o SKU…"
+              onChange={(e) => {
+                setBuscar(e.target.value);
                 setPage(1);
               }}
             />
-            <Label htmlFor="catalogo-solo-alertas" className="cursor-pointer">
-              Solo alertas de stock
-            </Label>
           </div>
+          <Button
+            type="button"
+            variant={soloAlertas ? 'default' : 'outline'}
+            aria-pressed={soloAlertas}
+            aria-label="Solo alertas de stock"
+            className="shrink-0 px-3"
+            onClick={() => {
+              setSoloAlertas((v) => !v);
+              setPage(1);
+            }}
+          >
+            <AlertTriangle className="h-4 w-4" />
+            <span className="hidden sm:inline">Solo alertas</span>
+          </Button>
         </CardContent>
       </Card>
 

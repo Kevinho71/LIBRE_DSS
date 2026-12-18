@@ -1,8 +1,7 @@
 import React, { Suspense, useState } from 'react';
-import { FileBarChart, Filter, Loader2, Printer, RotateCcw, TrendingUp } from 'lucide-react';
+import { FileBarChart, Loader2, Printer, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Select } from '@/components/ui/select';
+import { FiltroPopover, OpcionFiltro } from '@/components/ui/filtro-popover';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -58,33 +57,24 @@ export const ReporteCostosPage: React.FC = () => {
       </div>
 
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Filter className="h-4 w-4" />
-            Filtros
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-          <div className="space-y-1.5 lg:col-span-2">
-            <Label htmlFor="reporte-producto">Producto (opcional)</Label>
+        <CardContent className="flex items-start gap-2 p-3 sm:p-4">
+          <div className="min-w-0 flex-1">
             <ProductAutocomplete id="reporte-producto" value={producto} onChange={setProducto} />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="reporte-dias">Ventana de análisis</Label>
-            <Select id="reporte-dias" value={String(dias)} onChange={(e) => setDias(Number(e.target.value))}>
+          <FiltroPopover
+            etiqueta={dias === 365 ? '1 año' : `${dias} días`}
+            activo={dias !== 30}
+            ariaLabel="Ventana de análisis"
+          >
+            <p className="text-xs font-medium text-muted-foreground">Ventana de análisis</p>
+            <div className="flex flex-wrap gap-2">
               {OPCIONES_DIAS.map((d) => (
-                <option key={d} value={d}>
-                  {d === 365 ? '365 días (1 año)' : `${d} días`}
-                </option>
+                <OpcionFiltro key={d} seleccionada={dias === d} onClick={() => setDias(d)}>
+                  {d === 365 ? '1 año' : `${d} días`}
+                </OpcionFiltro>
               ))}
-            </Select>
-          </div>
-          <div className="flex items-end">
-            <Button type="button" variant="ghost" onClick={() => setProducto(null)}>
-              <RotateCcw className="h-4 w-4" />
-              Limpiar producto
-            </Button>
-          </div>
+            </div>
+          </FiltroPopover>
         </CardContent>
       </Card>
 
