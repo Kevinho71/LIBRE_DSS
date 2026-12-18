@@ -1,12 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, Search, X } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { ChevronDown, Loader2, Search, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useProductSearch } from '@/hooks/useProductSearch';
 import { ClaseAbcBadge } from '@/components/abc/ClaseAbcBadge';
 import { formatCurrency } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import type { ProductoBusqueda } from '@/api/productos.api';
+import { productosApi, type ProductoBusqueda } from '@/api/productos.api';
+
+const LIMITE_LISTA = 100;
 
 export interface ProductAutocompleteProps {
   value: ProductoBusqueda | null;
@@ -18,6 +21,8 @@ export interface ProductAutocompleteProps {
   disabled?: boolean;
   /** Reemplaza la línea de metadatos cuando hay un producto seleccionado (p. ej. coincidencia IA). */
   detalleSeleccion?: React.ReactNode;
+  /** Muestra el botón que despliega la lista completa del catálogo (por defecto sí). */
+  conLista?: boolean;
 }
 
 export const ProductAutocomplete: React.FC<ProductAutocompleteProps> = ({
@@ -29,14 +34,27 @@ export const ProductAutocomplete: React.FC<ProductAutocompleteProps> = ({
   error,
   disabled,
   detalleSeleccion,
+  conLista = true,
 }) => {
   const [termino, setTermino] = useState('');
   const [abierto, setAbierto] = useState(false);
   const [activo, setActivo] = useState(0);
+  const [verTodos, setVerTodos] = useState(false);
   const contenedorRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const { items, isLoading } = useProductSearch(termino);
+  const { items: resultados, isLoading: buscando } = useProductSearch(termino);
+  const hayBusqueda = termino.trim().length >= 2;
+
+  // Lista completa del catálogo: se carga solo cuando se despliega (misma clave que la de Venta).
+  const listaQuery = useQuery({
+    queryKey: ['productos', 'lista-venta'],
+    queryFn: ({ signal }) => productosApi.buscar('', LIMITE_LISTA, signal),
+    enabled: conLista && verTodos,
+    staleTime: 30_000,
+  });
+  const items = hayBusqueda ? resultados : listaQuery.data?.items ?? [];
+  const isLoading = hayBusqueda ? buscando : conLista && verTodos && listaQuery.isLoading;
   const listId = useMemo(() => `${id ?? 'producto'}-lista`, [id]);
 
   useEffect(() => {
@@ -57,6 +75,7 @@ export const ProductAutocomplete: React.FC<ProductAutocompleteProps> = ({
     onChange(producto);
     setTermino('');
     setAbierto(false);
+    setVerTodos(false);
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -74,6 +93,7 @@ export const ProductAutocomplete: React.FC<ProductAutocompleteProps> = ({
       if (elegido) seleccionar(elegido);
     } else if (event.key === 'Escape') {
       setAbierto(false);
+      setVerTodos(false);
     }
   };
 
@@ -110,7 +130,7 @@ export const ProductAutocomplete: React.FC<ProductAutocompleteProps> = ({
     );
   }
 
-  const mostrarLista = abierto && termino.trim().length >= 2;
+  const mostrarLista = abierto && (hayBusqueda || (conLista && verTodos));
 
   return (
     <div ref={contenedorRef} className="relative w-full">
@@ -129,7 +149,7 @@ export const ProductAutocomplete: React.FC<ProductAutocompleteProps> = ({
           value={termino}
           placeholder={placeholder}
           error={error}
-          className="pl-9"
+          className={conLista ? 'pl-9 pr-10' : 'pl-9'}
           onChange={(e) => {
             setTermino(e.target.value);
             setAbierto(true);
@@ -137,7 +157,28 @@ export const ProductAutocomplete: React.FC<ProductAutocompleteProps> = ({
           onFocus={() => setAbierto(true)}
           onKeyDown={handleKeyDown}
         />
-        {isLoading && <Loader2 className="absolute right-3 top-2.5 h-4 w-4 animate-spin text-muted-foreground" />}
+        {isLoading && (
+          <Loader2
+            className={cn('absolute top-2.5 h-4 w-4 animate-spin text-muted-foreground', conLista ? 'right-10' : 'right-3')}
+          />
+        )}
+        {conLista && (
+          <button
+            type="button"
+            disabled={disabled}
+            aria-label="Ver lista de productos"
+            aria-expanded={verTodos}
+            onClick={() => {
+              const abrir = !(verTodos && abierto);
+              setVerTodos(abrir);
+              setAbierto(abrir);
+              if (abrir) setTermino('');
+            }}
+            className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded text-muted-foreground hover:bg-accent disabled:opacity-50"
+          >
+            <ChevronDown className={cn('h-4 w-4 transition-transform', verTodos && abierto && 'rotate-180')} />
+          </button>
+        )}
       </div>
 
       {mostrarLista && (
@@ -147,7 +188,9 @@ export const ProductAutocomplete: React.FC<ProductAutocompleteProps> = ({
           className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-md border bg-popover p-1 shadow-lg"
         >
           {items.length === 0 && !isLoading ? (
-            <li className="px-3 py-2 text-sm text-muted-foreground">Sin coincidencias</li>
+            <li className="px-3 py-2 text-sm text-muted-foreground">
+              {hayBusqueda ? 'Sin coincidencias' : 'Aún no hay productos en el catálogo.'}
+            </li>
           ) : (
             items.map((producto, index) => (
               <li

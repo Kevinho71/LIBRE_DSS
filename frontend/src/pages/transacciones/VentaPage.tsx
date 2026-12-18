@@ -209,7 +209,7 @@ export const VentaPage: React.FC = () => {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="producto-venta">Buscar producto (toca el resultado para agregarlo)</Label>
-          <ProductAutocomplete id="producto-venta" value={null} onChange={agregarProducto} />
+          <ProductAutocomplete id="producto-venta" value={null} onChange={agregarProducto} conLista={false} />
         </div>
 
         <ProductoDesplegable cantidades={cantidadesEnNota} onElegir={agregarProducto} />
