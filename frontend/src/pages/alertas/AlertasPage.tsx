@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ClaseAbcBadge } from '@/components/abc/ClaseAbcBadge';
 import { ReabastecimientoBadge } from '@/components/dss/ReabastecimientoBadge';
 import { ExplicacionDialog } from '@/components/dss/ExplicacionDialog';
+import { AnalisisGeneralDialog } from '@/components/dss/AnalisisGeneralDialog';
 import { MinMaxAlertasCard } from '@/components/dss/MinMaxAlertasCard';
 import { RevisionPeriodicaCard } from '@/components/dss/RevisionPeriodicaCard';
 import { useAlertasReabastecimiento, useRecalcularEoqRop, useRecalcularTodo } from '@/hooks/useAlertas';
@@ -48,6 +49,7 @@ export const AlertasPage: React.FC = () => {
   const recalcular = useRecalcularEoqRop();
   const recalcularTodo = useRecalcularTodo();
   const [explicando, setExplicando] = useState<AlertaReabastecimiento | null>(null);
+  const [analisisAbierto, setAnalisisAbierto] = useState(false);
 
   const panel = alertasQuery.data;
   const alertas = panel?.alertas ?? [];
@@ -68,6 +70,16 @@ export const AlertasPage: React.FC = () => {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setAnalisisAbierto(true)}
+            disabled={alertas.length === 0}
+            aria-label="Análisis general de las alertas con IA"
+          >
+            <Sparkles className="h-4 w-4 text-primary" />
+            Análisis general
+          </Button>
           <Button
             type="button"
             variant="outline"
@@ -262,6 +274,8 @@ export const AlertasPage: React.FC = () => {
       <RevisionPeriodicaCard />
 
       <MinMaxAlertasCard />
+
+      <AnalisisGeneralDialog open={analisisAbierto} onOpenChange={setAnalisisAbierto} />
 
       <ExplicacionDialog
         open={Boolean(explicando)}

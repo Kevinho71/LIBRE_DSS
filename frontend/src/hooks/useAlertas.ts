@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { dssApi } from '@/api/dss.api';
 import type {
+  AnalisisAlertasResponse,
   ExplicacionAlertaResponse,
   PanelAlertas,
   PanelRevisionPeriodica,
@@ -63,5 +64,12 @@ export function useRecalcularTodo() {
 export function useExplicarAlerta() {
   return useMutation<ExplicacionAlertaResponse, unknown, string>({
     mutationFn: (productoId) => dssApi.explicarAlerta(productoId),
+  });
+}
+
+/** Análisis general en lenguaje simple de todas las alertas de reabastecimiento. */
+export function useAnalizarAlertas() {
+  return useMutation<AnalisisAlertasResponse, unknown, void>({
+    mutationFn: () => dssApi.analizarAlertas(),
   });
 }

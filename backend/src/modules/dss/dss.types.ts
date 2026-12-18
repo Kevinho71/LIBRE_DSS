@@ -142,6 +142,12 @@ export interface ExplicacionAlerta {
   fuente: 'plantilla' | 'gemini';
 }
 
+export interface AnalisisGeneralAlertas {
+  totalAlertas: number;
+  analisis: string;
+  fuente: 'plantilla' | 'gemini';
+}
+
 /** Resultado de ejecutar ABC → EOQ/ROP → sistemas P/Q en orden y con el mismo jobId. */
 export interface ResultadoRecalculoCompleto {
   jobId: string;

@@ -7,8 +7,8 @@ import { calcularPosicionInventario, evaluarReorden } from '../../engine/invento
 import { asignarPolitica, calcularSistemaP, calcularSugerenciaPedido } from '../../engine/periodicService';
 import { evaluarFaseArranque, evaluarAlertaMinMax } from '../../engine/coldStartService';
 import { consolidarPedidoProveedor } from '../../engine/consolidacion';
-import { generarExplicacionBase } from '../../engine/explicador';
-import { enriquecerExplicacionConIA } from './dss.explicador';
+import { generarAnalisisGeneralBase, generarExplicacionBase, resumirAlertas } from '../../engine/explicador';
+import { enriquecerAnalisisConIA, enriquecerExplicacionConIA } from './dss.explicador';
 import { NotFoundError } from '../../shared/errors/AppError';
 import { clock } from '../../shared/utils/clock';
 import { env } from '../../shared/utils/env';
@@ -33,6 +33,7 @@ import {
   PanelAlertasMinMax,
   SugerenciaProveedor,
   ExplicacionAlerta,
+  AnalisisGeneralAlertas,
   ResultadoRecalculoCompleto,
   PanelRevisionPeriodica,
   SugerenciaRevisionPeriodica,
@@ -624,6 +625,28 @@ export const dssService = {
       ahorroEstimado: resultado.ahorroEstimado,
       lineas: resultado.lineas,
     };
+  },
+
+  /**
+   * Análisis general de todas las alertas vigentes. Parte de un resumen determinístico y, si hay
+   * API key, la IA lo redacta en lenguaje simple; ante cualquier fallo se devuelve la plantilla.
+   */
+  async analizarAlertas(empresaId: string): Promise<AnalisisGeneralAlertas> {
+    const panel = await this.obtenerAlertas(empresaId);
+    const resumen = resumirAlertas(panel.alertas);
+    const base = generarAnalisisGeneralBase(resumen);
+
+    if (resumen.total > 0 && env.GEMINI_API_KEY) {
+      try {
+        const analisis = await enriquecerAnalisisConIA(resumen);
+        logger.info('Análisis general de alertas generado con Gemini', { empresaId, total: resumen.total });
+        return { totalAlertas: resumen.total, analisis, fuente: 'gemini' };
+      } catch (error) {
+        logger.warn('Fallo la IA en el análisis general; se usa la plantilla determinística', { empresaId, error });
+      }
+    }
+
+    return { totalAlertas: resumen.total, analisis: base, fuente: 'plantilla' };
   },
 
   async explicarAlerta(empresaId: string, productoId: string): Promise<ExplicacionAlerta> {

@@ -67,6 +67,12 @@ export async function sugerenciasProveedorHandler(event: LambdaEvent, proveedorI
   return ok(result);
 }
 
+export async function analizarAlertasHandler(event: LambdaEvent): Promise<LambdaResponse> {
+  const empresaId = extractTenantId(event);
+  const result = await dssService.analizarAlertas(empresaId);
+  return ok(result);
+}
+
 export async function explicarAlertaHandler(event: LambdaEvent): Promise<LambdaResponse> {
   const empresaId = extractTenantId(event);
   const rawBody = parseBody(event.body, event.isBase64Encoded);

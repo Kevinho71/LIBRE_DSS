@@ -46,6 +46,7 @@ import {
   retrospectivaHandler,
   sugerenciasProveedorHandler,
   explicarAlertaHandler,
+  analizarAlertasHandler,
   fijarRelojHandler,
   obtenerConfiguracionHandler,
   actualizarConfiguracionHandler,
@@ -220,6 +221,11 @@ async function router(event: LambdaEvent): Promise<LambdaResponse> {
     // GET /dss/sugerencias-proveedor/:proveedorId
     if (segments.length === 3 && segments[1] === 'sugerencias-proveedor' && method === 'GET') {
       return sugerenciasProveedorHandler(event, segments[2]);
+    }
+
+    // POST /dss/analisis-alertas — análisis general de todas las alertas
+    if (segments.length === 2 && segments[1] === 'analisis-alertas' && method === 'POST') {
+      return analizarAlertasHandler(event);
     }
 
     // POST /dss/explicar-alerta

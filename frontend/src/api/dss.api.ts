@@ -1,5 +1,6 @@
 import { client } from './client';
 import type {
+  AnalisisAlertasResponse,
   ExplicacionAlertaResponse,
   ListadoSistemas,
   PanelAlertas,
@@ -44,6 +45,9 @@ export const dssApi = {
 
   /** Pedido sugerido (q = T − posición) de los productos en revisión periódica (Sistema P). */
   obtenerRevisionPeriodica: () => client.get<PanelRevisionPeriodica>('/dss/alertas-revision-periodica'),
+
+  /** Análisis general en lenguaje simple de todas las alertas vigentes. */
+  analizarAlertas: () => client.post<AnalisisAlertasResponse>('/dss/analisis-alertas', {}),
 
   /** Explicación en lenguaje natural de una alerta de reabastecimiento (HU-34). */
   explicarAlerta: (productoId: string) =>

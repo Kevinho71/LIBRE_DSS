@@ -197,6 +197,12 @@ export interface ExplicacionAlertaResponse {
   fuente: 'gemini' | 'plantilla';
 }
 
+export interface AnalisisAlertasResponse {
+  totalAlertas: number;
+  analisis: string;
+  fuente: 'gemini' | 'plantilla';
+}
+
 export interface ComparativoPoliticaDTO {
   nombre: string;
   costoOrdenar: number;

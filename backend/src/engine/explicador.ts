@@ -47,3 +47,69 @@ export function generarExplicacionBase(ctx: ContextoExplicacion): string {
 
   return `${partes.join(', ')}.`;
 }
+
+/** Alerta mínima necesaria para el análisis general (ya ordenada por criticidad y déficit). */
+export interface AlertaParaAnalisis {
+  nombre: string;
+  categoriaAbc: CategoriaAbc;
+  posicionInventario: number;
+  eoqSugerido: number;
+}
+
+export interface ResumenAlertas {
+  total: number;
+  porClase: Record<CategoriaAbc, number>;
+  agotados: number;
+  unidadesSugeridas: number;
+  prioritarios: AlertaParaAnalisis[];
+}
+
+const MAX_PRIORITARIOS = 5;
+
+/** Resume el panel de alertas en cifras simples. Las alertas llegan ya priorizadas. */
+export function resumirAlertas(alertas: AlertaParaAnalisis[]): ResumenAlertas {
+  const porClase: Record<CategoriaAbc, number> = { A: 0, B: 0, C: 0 };
+  let agotados = 0;
+  let unidadesSugeridas = 0;
+  for (const a of alertas) {
+    porClase[a.categoriaAbc] += 1;
+    if (a.posicionInventario <= 0) agotados += 1;
+    unidadesSugeridas += a.eoqSugerido;
+  }
+  return {
+    total: alertas.length,
+    porClase,
+    agotados,
+    unidadesSugeridas: Math.round(unidadesSugeridas),
+    prioritarios: alertas.slice(0, MAX_PRIORITARIOS),
+  };
+}
+
+/** Texto base del análisis general: siempre disponible aunque la IA falle. */
+export function generarAnalisisGeneralBase(resumen: ResumenAlertas): string {
+  if (resumen.total === 0) {
+    return 'Por ahora ningún producto necesita reponerse: todos tienen stock suficiente para los próximos días.';
+  }
+
+  const partes: string[] = [];
+  const plural = resumen.total === 1 ? 'producto necesita' : 'productos necesitan';
+  partes.push(`${resumen.total} ${plural} reponerse.`);
+
+  const clases: string[] = [];
+  if (resumen.porClase.A > 0) clases.push(`${resumen.porClase.A} de clase A (los que más dinero mueven)`);
+  if (resumen.porClase.B > 0) clases.push(`${resumen.porClase.B} de clase B`);
+  if (resumen.porClase.C > 0) clases.push(`${resumen.porClase.C} de clase C`);
+  partes.push(`Son ${clases.join(', ')}.`);
+
+  if (resumen.agotados > 0) {
+    partes.push(`${resumen.agotados} ya se agotaron y podrías estar perdiendo ventas.`);
+  }
+
+  const lista = resumen.prioritarios
+    .map((p) => `${p.nombre} (pedir ${Math.round(p.eoqSugerido)})`)
+    .join(', ');
+  partes.push(`Empieza por: ${lista}.`);
+  partes.push(`En total se sugiere pedir unas ${resumen.unidadesSugeridas} unidades.`);
+
+  return partes.join(' ');
+}
