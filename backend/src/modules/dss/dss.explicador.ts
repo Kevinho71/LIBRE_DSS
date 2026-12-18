@@ -15,9 +15,12 @@ function getClient(): GoogleGenAI {
 }
 
 const SYSTEM_PROMPT =
-  'Eres un asistente de una plataforma de gestión de inventarios para pequeñas empresas. ' +
-  'Redacta en español sencillo, en un solo párrafo de máximo 120 palabras, una explicación ejecutiva ' +
-  'de la recomendación de reabastecimiento que se te proporciona. No inventes cifras.';
+  'Eres un asistente de una plataforma de inventarios para dueños de tiendas pequeñas, sin formación técnica. ' +
+  'Explica la recomendación de reabastecimiento en 2 oraciones cortas, máximo 35 palabras en total, ' +
+  'con palabras de todos los días, como si hablaras con un vendedor. ' +
+  'Di cuánto queda, cuánto conviene pedir y por qué, sin tecnicismos: no uses "punto de reorden", ' +
+  '"clase A/B/C", "demanda diaria promedio", "desabastecimiento" ni "EOQ". ' +
+  'Usa solo las cifras que se te dan, redondeadas a números enteros, y no inventes ninguna.';
 
 /**
  * Enriquecimiento con Gemini de la plantilla determinística. Devuelve el texto enriquecido
