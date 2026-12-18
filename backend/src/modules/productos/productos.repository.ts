@@ -232,8 +232,16 @@ export const productosRepository = {
         unidadMedida: productos.unidadMedida,
         factorConversion: productos.factorConversion,
         unidadCompra: productos.unidadCompra,
+        categoriaAbc: parametrosCalculo.categoriaAbc,
       })
       .from(productos)
+      .leftJoin(
+        parametrosCalculo,
+        and(
+          eq(parametrosCalculo.productoId, productos.id),
+          eq(parametrosCalculo.esVigente, true)
+        )
+      )
       .where(and(
         eq(productos.empresaId, empresaId),
         isNull(productos.deletedAt),
@@ -247,6 +255,7 @@ export const productosRepository = {
 
     return rows.map(r => ({
       ...r,
+      categoriaAbc: (r.categoriaAbc as 'A' | 'B' | 'C' | null) ?? null,
       precioVenta: Number(r.precioVenta),
       costoUnitario: Number(r.costoUnitario),
       stockActual: Number(r.stockActual),

@@ -18,6 +18,7 @@ export interface ProductoBusqueda {
   unidadMedida: string;
   factorConversion: number;
   unidadCompra: string | null;
+  categoriaAbc?: 'A' | 'B' | 'C' | null;
 }
 
 export interface BusquedaProductosResponse {

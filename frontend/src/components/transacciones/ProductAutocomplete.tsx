@@ -3,6 +3,7 @@ import { Loader2, Search, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useProductSearch } from '@/hooks/useProductSearch';
+import { ClaseAbcBadge } from '@/components/abc/ClaseAbcBadge';
 import { formatCurrency } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { ProductoBusqueda } from '@/api/productos.api';
@@ -162,7 +163,10 @@ export const ProductAutocomplete: React.FC<ProductAutocompleteProps> = ({
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate font-medium text-foreground">{producto.nombre}</span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <ClaseAbcBadge categoria={producto.categoriaAbc} />
+                    <span className="truncate font-medium text-foreground">{producto.nombre}</span>
+                  </span>
                   <span className="shrink-0 text-xs text-muted-foreground">{formatCurrency(producto.precioVenta)}</span>
                 </div>
                 <div className="text-xs text-muted-foreground">

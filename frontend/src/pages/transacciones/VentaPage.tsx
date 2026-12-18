@@ -9,6 +9,7 @@ import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ClaseAbcBadge } from '@/components/abc/ClaseAbcBadge';
 import { ProductAutocomplete } from '@/components/transacciones/ProductAutocomplete';
 import { ProductoDesplegable } from '@/components/transacciones/ProductoDesplegable';
 import { ApiError } from '@/api/client';
@@ -225,7 +226,10 @@ export const VentaPage: React.FC = () => {
                 <div key={item.producto.id} className="rounded-lg border bg-card p-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="truncate font-medium text-foreground">{item.producto.nombre}</div>
+                      <div className="flex items-center gap-2">
+                        <ClaseAbcBadge categoria={item.producto.categoriaAbc} />
+                        <span className="truncate font-medium text-foreground">{item.producto.nombre}</span>
+                      </div>
                       <div className="text-xs text-muted-foreground">
                         {item.producto.sku ? `SKU ${item.producto.sku} · ` : ''}Stock {item.producto.stockActual}
                       </div>

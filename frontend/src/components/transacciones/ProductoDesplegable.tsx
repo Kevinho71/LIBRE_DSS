@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, Loader2 } from 'lucide-react';
 import { productosApi, type ProductoBusqueda } from '@/api/productos.api';
+import { ClaseAbcBadge } from '@/components/abc/ClaseAbcBadge';
 import { formatCurrency } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -68,6 +69,7 @@ export const ProductoDesplegable: React.FC<ProductoDesplegableProps> = ({ cantid
                   onClick={() => onElegir(producto)}
                   className="flex min-h-11 w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
                 >
+                  <ClaseAbcBadge categoria={producto.categoriaAbc} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-foreground">{producto.nombre}</span>
                     <span className="block text-xs text-muted-foreground">
